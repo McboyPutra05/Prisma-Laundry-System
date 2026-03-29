@@ -8,7 +8,6 @@ export default function TagihanRinci() {
   // Mengambil Parameter Customer dari URL (Misal: 'udin' atau 'dedi')
   const { customerId } = useParams({ strict: false })
 
-  // ================= DATA DUMMY =================
   const detailInvoice = [
     { no: "1", tgl: "03/02/2026", qty: "240", item: "c panjang dws", trt: "bio scrb w", harga: "10.000", total: "2.400.000" },
     { no: "-", tgl: "J 319", qty: "335", item: "c panjang dws", trt: "bio scrb w sbk tbl", harga: "13.000", total: "4.355.000" },
@@ -21,7 +20,6 @@ export default function TagihanRinci() {
     { no: "-", tgl: "J 320", qty: "370", item: "c panjang dws", trt: "bio scrab w rkl sbk tbl", harga: "14.500", total: "5.365.000" },
   ]
 
-  // Fungsi untuk kembali ke tabel keseluruhan
   const handleKembali = (e: React.ChangeEvent<HTMLSelectElement>) => {
     if (e.target.value === "kembali") {
       navigate({ to: "/admin/tagihan" })
@@ -30,10 +28,6 @@ export default function TagihanRinci() {
 
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
-      
-      {/* =========================================
-          PANGGIL KOMPONEN NAVIGASI ADMIN
-      ========================================= */}
       <AdminNav />
 
       {/* =========================================
