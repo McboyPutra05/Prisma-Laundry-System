@@ -1,8 +1,11 @@
 import { Card } from "@/components/ui/card";
 import { Bell, Settings, User } from "lucide-react";
 import { PetugasNav } from "@/components/PetugasNav";
+import { useNavigate } from "@tanstack/react-router";
 
 export default function DashboardPetugas() {
+  const navigate = useNavigate();
+
   const diproses = [
     {
       qty: "70 Lusin",
@@ -36,10 +39,6 @@ export default function DashboardPetugas() {
       <PetugasNav />
 
       <div className="flex-1 flex flex-col md:ml-64 w-full relative">
-        
-        {/* =========================================
-            APP BAR / HEADER
-        ========================================= */}
         <div className="sticky top-0 z-40 bg-[#2F56A6] text-white px-6 py-4 md:py-5 flex justify-between items-center shadow-md">
           <div className="flex items-center gap-3.5">
             <div className="w-11 h-11 rounded-full border-[2px] border-white/30 bg-white/10 backdrop-blur-sm flex items-center justify-center shadow-inner">
@@ -66,17 +65,11 @@ export default function DashboardPetugas() {
           </div>
         </div>
 
-        {/* =========================================
-            DASHBOARD CONTENT AREA (Ini yang tadi hilang)
-        ========================================= */}
         <div className="p-6 md:p-8 max-w-5xl mx-auto w-full">
-          
-          {/* JUDUL DASHBOARD */}
           <h2 className="text-[24px] md:text-[28px] font-bold text-[#1A1A1A] mb-6 tracking-tight">
             Dashboard
           </h2>
 
-          {/* SUMMARY CARDS */}
           <div className="grid grid-cols-3 gap-3 md:gap-5 mb-10">
             <Card className="p-4 md:p-5 bg-red-50 border-l-[4px] md:border-l-[6px] border-l-red-500 rounded-[16px] border-transparent shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-md transition-shadow">
               <div className="bg-[#FDE8E8] w-fit px-3 py-1 rounded-md mb-3 md:mb-4">
@@ -106,14 +99,17 @@ export default function DashboardPetugas() {
             </Card>
           </div>
 
-          {/* SECTION: DIPROSES */}
           <div className="mb-10">
             <div className="flex justify-between items-center mb-4 md:mb-5">
               <h3 className="font-bold text-[18px] md:text-[20px] text-[#1A1A1A]">Diproses</h3>
-              <span className="text-[13px] md:text-[14px] font-bold text-[#2F56A6] hover:underline cursor-pointer transition-all">
+              <span 
+                onClick={() => navigate({ to: "/petugas/daftar_barang" })}
+                className="text-[13px] md:text-[14px] font-bold text-[#2F56A6] hover:underline cursor-pointer transition-all"
+              >
                 Lihat lengkap
               </span>
             </div>
+            
             <div className="flex flex-col gap-3.5">
               {diproses.map((item, i) => (
                 <div
@@ -145,14 +141,17 @@ export default function DashboardPetugas() {
             </div>
           </div>
 
-          {/* SECTION: SELESAI */}
           <div className="pb-32 md:pb-10">
             <div className="flex justify-between items-center mb-4 md:mb-5">
               <h3 className="font-bold text-[18px] md:text-[20px] text-[#1A1A1A]">Selesai</h3>
-              <span className="text-[13px] md:text-[14px] font-bold text-[#2F56A6] hover:underline cursor-pointer transition-all">
+              <span 
+                onClick={() => navigate({ to: "/petugas/daftar_barang" })}
+                className="text-[13px] md:text-[14px] font-bold text-[#2F56A6] hover:underline cursor-pointer transition-all"
+              >
                 Lihat lengkap
               </span>
             </div>
+            
             <div className="flex flex-col gap-3.5">
               {selesai.map((item, i) => (
                 <div
@@ -188,7 +187,6 @@ export default function DashboardPetugas() {
               ))}
             </div>
           </div>
-
         </div>
       </div>
     </div>

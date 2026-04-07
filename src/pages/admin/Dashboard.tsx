@@ -45,33 +45,23 @@ export default function AdminDashboard() {
     }
   ]
 
-  // Helper untuk warna Badge Status
   const getStatusStyle = (status: string) => {
     switch (status) {
       case "Selesai":
         return { bg: "bg-[#D1FAE5]", text: "text-[#059669]", dot: "bg-[#10B981]" }
       case "Sedang diproses":
         return { bg: "bg-[#FEF3C7]", text: "text-[#D97706]", dot: "bg-[#F59E0B]" }
-      default: // Belum diproses
+      default:
         return { bg: "bg-[#EAEAEA]", text: "text-[#666666]", dot: "bg-[#777777]" }
     }
   }
 
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
-      
-      {/* PANGGIL KOMPONEN NAVIGASI ADMIN */}
       <AdminNav />
 
       <div className="flex-1 flex flex-col md:ml-[260px] w-full relative">
-        
-        {/* =========================================
-            TOPBAR / HEADER (REVISI BARU!)
-            Sekarang membentang penuh dengan background putih
-        ========================================= */}
         <header className="hidden md:flex h-20 bg-white border-b border-gray-200 items-center justify-end px-8 sticky top-0 z-30">
-          
-          {/* Profil User dengan efek hover interaktif */}
           <div className="flex items-center gap-4 cursor-pointer hover:bg-gray-50 py-2 px-3 rounded-xl transition-colors">
             
             <div className="flex flex-col text-right">
@@ -90,17 +80,12 @@ export default function AdminDashboard() {
 
         </header>
 
-        {/* =========================================
-            MAIN CONTENT
-        ========================================= */}
-        {/* Jarak atas (pt) disesuaikan karena sekarang ada header statis */}
         <div className="px-6 pt-24 md:pt-8 md:px-8 max-w-7xl mx-auto w-full pb-10">
           
           <h1 className="text-[26px] md:text-[32px] font-bold text-[#1A1A1A] mb-8 tracking-tight">
             Admin Dashboard
           </h1>
 
-          {/* DASHBOARD CARDS */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             <DashboardCard
               title="Total Customer"
@@ -108,7 +93,7 @@ export default function AdminDashboard() {
               value="12"
               unit="Customer"
               percent="+0 %"
-              color="bg-[#1A73E8]" // Biru
+              color="bg-[#1A73E8]"
             />
             <DashboardCard
               title="Jumlah PO"
@@ -116,7 +101,7 @@ export default function AdminDashboard() {
               value="58"
               unit="po diproses"
               percent="+10 %"
-              color="bg-[#2E8B57]" // Hijau
+              color="bg-[#2E8B57]"
             />
             <DashboardCard
               title="Total Tagihan"
@@ -124,7 +109,7 @@ export default function AdminDashboard() {
               value="Rp 500.000.000"
               unit=""
               percent="+10 %"
-              color="bg-[#9C7539]" // Coklat Emas
+              color="bg-[#9C7539]"
             />
             <DashboardCard
               title="Pengeluaran"
@@ -132,11 +117,10 @@ export default function AdminDashboard() {
               value="Rp 6.000.000"
               unit=""
               percent="+10 %"
-              color="bg-[#B22222]" // Merah
+              color="bg-[#B22222]"
             />
           </div>
 
-          {/* TABLE */}
           <div className="bg-white rounded-[16px] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] border border-gray-100 overflow-hidden">
             <div className="overflow-x-auto [&::-webkit-scrollbar]:hidden">
               <table className="w-full text-left border-collapse min-w-[800px]">
@@ -180,9 +164,6 @@ export default function AdminDashboard() {
   )
 }
 
-// =========================================
-// KOMPONEN CARD KHUSUS ADMIN
-// =========================================
 function DashboardCard({
   title,
   icon,
@@ -200,14 +181,11 @@ function DashboardCard({
 }) {
   return (
     <div className={`${color} rounded-[16px] p-5 text-white shadow-md flex flex-col justify-between hover:-translate-y-1 transition-transform duration-300`}>
-      
-      {/* Bagian Atas: Icon + Title */}
       <div className="flex items-center gap-2 mb-6">
         <div className="opacity-90">{icon}</div>
         <span className="font-bold text-[15px] tracking-wide">{title}</span>
       </div>
 
-      {/* Bagian Bawah: Data (dengan border atas tipis) */}
       <div className="border-t border-white/20 pt-4 flex justify-between items-end">
         <div className="flex items-baseline gap-1.5">
           <h3 className="text-[24px] xl:text-[28px] font-extrabold leading-none tracking-tight">{value}</h3>

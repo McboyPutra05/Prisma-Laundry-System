@@ -6,22 +6,20 @@ import { ModalInputBon } from "@/components/modals/petugas/ModalInputBon"
 import { ModalInputObat } from "@/components/modals/petugas/ModalInputObat"
 
 export default function PengeluaranPetugas() {
-  // 2. Siapkan State untuk mengontrol buka-tutup modal
   const [isModalBonOpen, setIsModalBonOpen] = useState(false)
   const [isModalObatOpen, setIsModalObatOpen] = useState(false)
-  // 3. Modifikasi array menus. Tambahkan onClick untuk memicu modal di menu pertama.
   const menus = [
     {
       title: "Masukkan data bon pembelian barang disini",
       desc: "Admin akan periksa, sesuai dengan bon nya",
       bg: "bg-[#E8D7B8]",
-      onClick: () => setIsModalBonOpen(true) // Panggil modal saat diklik
+      onClick: () => setIsModalBonOpen(true)
     },
     {
-      title: "Lihat Pengeluaran Bulan Ini",
+      title: "Lihat Data Pengeluaran",
       desc: "Jika ada kesalahan data, mohon hubungi admin",
       bg: "bg-[#CFE3C8]",
-      route: "/petugas/pengeluaran/riwayat"
+      route: "/petugas/pengeluaran/riwayat-pengeluaran"
     },
     {
       title: "Kebutuhan Obat",
@@ -30,7 +28,7 @@ export default function PengeluaranPetugas() {
       onClick: () => setIsModalObatOpen(true)
     },
     {
-      title: "Lihat data obat yang dibutuhkan bulan ini",
+      title: "Lihat data obat yang dibutuhkan",
       desc: "Jika ada kekeliruan hubungi admin",
       bg: "bg-[#E6D6D6]",
       route: "/petugas/pengeluaran/riwayat-obat"
@@ -58,7 +56,6 @@ export default function PengeluaranPetugas() {
 
           <div className="px-6 grid grid-cols-1 md:grid-cols-2 gap-4 pb-32 md:pb-10">
             {menus.map((menu, index) => {
-              // Simpan isi card dalam variabel agar tidak mengulang kode (DRY Principle)
               const CardContent = (
                 <>
                   <div className="pr-4">
@@ -70,17 +67,14 @@ export default function PengeluaranPetugas() {
                     </p>
                   </div>
 
-                  {/* Lingkaran Icon panah */}
                   <div className="w-10 h-10 flex-shrink-0 border-[1.5px] border-[#1A1A1A]/20 bg-white/20 rounded-full flex items-center justify-center group-hover:bg-white/40 group-hover:border-[#1A1A1A]/40 transition-colors">
                     <ChevronRight size={20} className="text-[#1A1A1A]" strokeWidth={2.5} />
                   </div>
                 </>
               )
 
-              // Base styling untuk setiap kartu
               const cardStyles = `${menu.bg} rounded-[24px] p-6 flex justify-between items-center group hover:shadow-[0_8px_20px_rgba(0,0,0,0.06)] hover:-translate-y-1 transition-all duration-300 active:scale-[0.98] cursor-pointer border border-black/5`
 
-              // 4. Logic Kondisional: Jika ada fungsi onClick (Modal), render <div>. Jika tidak, render <Link>.
               if (menu.onClick) {
                 return (
                   <div key={index} onClick={menu.onClick} className={cardStyles}>
@@ -100,7 +94,6 @@ export default function PengeluaranPetugas() {
         </div>
       </div>
 
-      {/* 5. Render Modal di paling bawah */}
       <ModalInputBon 
         isOpen={isModalBonOpen} 
         onClose={() => setIsModalBonOpen(false)} 

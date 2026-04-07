@@ -46,10 +46,7 @@ export default function ObatAdmin() {
           </div>
         </header>
 
-        {/* CONTENT */}
         <div className="px-10 pt-10 pb-10 w-full max-w-[1100px] mx-auto">
-          
-          {/* TITLE + BUTTON (TIDAK DIUBAH) */}
           <div className="flex justify-between items-center mb-8">
             <h1 className="text-[28px] font-bold text-black">
               Kebutuhan Obat Bulanan
@@ -61,10 +58,7 @@ export default function ObatAdmin() {
             </button>
           </div>
 
-          {/* 🔥 SEARCH + FILTER (DIREVISI UI DAN FUNGSINYA) */}
           <div className="flex justify-end items-end gap-5 mb-10">
-            
-            {/* SEARCH BAR ESTETIK */}
             <div className="flex items-center border-[2px] border-[#4285F4] rounded-[12px] overflow-hidden bg-white h-[46px] w-[320px]">
               <div className="bg-[#4285F4] w-[46px] h-full flex items-center justify-center text-white flex-shrink-0">
                 <Search size={20} strokeWidth={2.5} />
@@ -78,7 +72,6 @@ export default function ObatAdmin() {
               />
             </div>
 
-            {/* FILTER BULAN ESTETIK */}
             <div className="flex flex-col gap-1.5">
               <label className="text-[13px] font-extrabold text-[#1A1A1A] px-1">
                 Bulan
@@ -97,10 +90,8 @@ export default function ObatAdmin() {
                 <Calendar size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 pointer-events-none" />
               </div>
             </div>
-
           </div>
 
-          {/* LIST CARD (MENGGUNAKAN DATA YANG DIFILTER) */}
           <div className="flex flex-col gap-6">
             {filteredData.length > 0 ? (
               filteredData.map((bulan, index) => (

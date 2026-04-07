@@ -10,13 +10,8 @@ export default function CustomerAdmin() {
 
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
-      
-      {/* SIDEBAR */}
       <AdminNav />
-
       <div className="flex-1 flex flex-col md:ml-[260px] w-full">
-        
-        {/* HEADER */}
         <header className="hidden md:flex h-20 bg-white border-b border-gray-200 items-center justify-end px-8 sticky top-0 z-30">
           <div className="flex items-center gap-4">
             <div className="flex flex-col text-right">
@@ -32,12 +27,8 @@ export default function CustomerAdmin() {
           </div>
         </header>
 
-        {/* CONTENT */}
         <div className="px-10 pt-10 pb-10 w-full max-w-[1100px] mx-auto">
-          
-          {/* TITLE + BUTTON */}
           <div className="flex justify-between items-center mb-8">
-            
             <div className="flex items-center gap-3">
               <Users size={26} className="text-black" />
               <h1 className="text-[28px] font-bold text-black">
@@ -51,7 +42,6 @@ export default function CustomerAdmin() {
             </button>
           </div>
 
-          {/* SEARCH */}
           <div className="mb-10">
             <div className="flex items-center border-2 border-[#3A66E0] rounded-xl overflow-hidden h-[52px] w-full bg-white">
               <div className="bg-[#3A66E0] w-[55px] h-full flex items-center justify-center text-white">
@@ -65,15 +55,12 @@ export default function CustomerAdmin() {
             </div>
           </div>
 
-          {/* GRID CUSTOMER */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {customers.map((item, index) => (
               <div
                 key={index}
                 className="bg-white border border-gray-200 rounded-2xl p-5 flex flex-col gap-4"
               >
-                
-                {/* TOP */}
                 <div className="flex items-center gap-4">
                   <div className="w-[60px] h-[60px] bg-gray-300 rounded-full" />
                   
@@ -87,7 +74,6 @@ export default function CustomerAdmin() {
                   </div>
                 </div>
 
-                {/* BOTTOM */}
                 <div className="flex items-center gap-2 text-gray-500">
                   <Briefcase size={16} />
                   <span className="text-[13px]">

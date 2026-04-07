@@ -11,11 +11,8 @@ export default function PengeluaranAdmin() {
     "Mei",
   ]
 
-  // 🔥 STATE UNTUK FITUR SEARCH & FILTER BERFUNGSI
   const [searchText, setSearchText] = useState("")
   const [selectedBulan, setSelectedBulan] = useState("")
-
-  // Logika Filter Data
   const filteredData = data.filter((bulan) => {
     const matchesSearch = bulan.toLowerCase().includes(searchText.toLowerCase())
     const matchesBulan = selectedBulan === "" || selectedBulan === "Pilih Bulan" || bulan === selectedBulan
@@ -24,13 +21,9 @@ export default function PengeluaranAdmin() {
 
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
-      
-      {/* SIDEBAR */}
       <AdminNav />
 
       <div className="flex-1 flex flex-col md:ml-[260px] w-full">
-        
-        {/* HEADER (TIDAK DIUBAH) */}
         <header className="hidden md:flex h-20 bg-white border-b border-gray-200 items-center justify-end px-8 sticky top-0 z-30">
           <div className="flex items-center gap-4">
             <div className="flex flex-col text-right">
@@ -46,10 +39,7 @@ export default function PengeluaranAdmin() {
           </div>
         </header>
 
-        {/* CONTENT */}
         <div className="px-10 pt-10 pb-10 w-full max-w-[1100px] mx-auto">
-          
-          {/* TITLE + BUTTON (TIDAK DIUBAH) */}
           <div className="flex justify-between items-center mb-8">
             <h1 className="text-[28px] font-bold text-black">
               Pengeluaran Bulanan
@@ -61,10 +51,7 @@ export default function PengeluaranAdmin() {
             </button>
           </div>
 
-          {/* 🔥 SEARCH + FILTER (DIREVISI UI DAN FUNGSINYA) */}
           <div className="flex justify-end items-end gap-5 mb-10">
-            
-            {/* SEARCH BAR ESTETIK */}
             <div className="flex items-center border-[2px] border-[#4285F4] rounded-[12px] overflow-hidden bg-white h-[46px] w-[320px]">
               <div className="bg-[#4285F4] w-[46px] h-full flex items-center justify-center text-white flex-shrink-0">
                 <Search size={20} strokeWidth={2.5} />
@@ -78,7 +65,6 @@ export default function PengeluaranAdmin() {
               />
             </div>
 
-            {/* FILTER BULAN ESTETIK */}
             <div className="flex flex-col gap-1.5">
               <label className="text-[13px] font-extrabold text-[#1A1A1A] px-1">
                 Bulan
@@ -99,8 +85,6 @@ export default function PengeluaranAdmin() {
             </div>
 
           </div>
-
-          {/* LIST CARD (MENGGUNAKAN DATA YANG DIFILTER) */}
           <div className="flex flex-col gap-6">
             {filteredData.length > 0 ? (
               filteredData.map((bulan, index) => (

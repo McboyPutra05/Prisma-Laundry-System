@@ -50,29 +50,22 @@ export default function StatusBarangAdmin() {
     }
   ]
 
-  // Helper untuk warna Badge Status yang konsisten
   const getStatusStyle = (status: string) => {
     switch (status) {
       case "Selesai":
         return { bg: "bg-[#D1FAE5]", text: "text-[#059669]", dot: "bg-[#10B981]" }
       case "Sedang diproses":
         return { bg: "bg-[#FEF3C7]", text: "text-[#D97706]", dot: "bg-[#F59E0B]" }
-      default: // Belum diproses
+      default:
         return { bg: "bg-[#EAEAEA]", text: "text-[#666666]", dot: "bg-[#777777]" }
     }
   }
 
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
-      
-      {/* PANGGIL KOMPONEN NAVIGASI ADMIN */}
       <AdminNav />
 
       <div className="flex-1 flex flex-col md:ml-[260px] w-full relative">
-        
-        {/* =========================================
-            TOPBAR / HEADER
-        ========================================= */}
         <header className="hidden md:flex h-20 bg-white border-b border-gray-200 items-center justify-end px-8 sticky top-0 z-30">
           <div className="flex items-center gap-4 cursor-pointer hover:bg-gray-50 py-2 px-3 rounded-xl transition-colors">
             <div className="flex flex-col text-right">
@@ -88,22 +81,12 @@ export default function StatusBarangAdmin() {
           </div>
         </header>
 
-
-        {/* =========================================
-            MAIN CONTENT
-        ========================================= */}
         <div className="px-6 pt-24 md:pt-8 md:px-8 max-w-7xl mx-auto w-full pb-10">
           
           <h1 className="text-[26px] md:text-[32px] font-extrabold text-[#1A1A1A] mb-8 tracking-tight">
             Status Barang
           </h1>
-
-          {/* =========================================
-              ACTION BAR (SEARCH & ADD BUTTON)
-          ========================================= */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-            
-            {/* Search Bar */}
             <div className="relative w-full md:w-[320px]">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={18} strokeWidth={2.5}/>
               <input
@@ -113,7 +96,6 @@ export default function StatusBarangAdmin() {
               />
             </div>
 
-            {/* Add Button */}
             <button className="h-[46px] bg-[#2F56A6] hover:bg-[#203c75] text-white px-5 rounded-[12px] font-bold text-[14px] flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 whitespace-nowrap">
               <Plus size={18} strokeWidth={2.5} />
               Tambah Barang
@@ -121,9 +103,6 @@ export default function StatusBarangAdmin() {
             
           </div>
 
-          {/* =========================================
-              FILTER BAR
-          ========================================= */}
           <div className="flex flex-col sm:flex-row gap-3 mb-6">
             <select className="h-[42px] bg-white border border-gray-200 rounded-[10px] px-4 text-[13px] font-bold text-[#1A1A1A] outline-none cursor-pointer hover:border-blue-400 transition-colors shadow-sm focus:ring-2 focus:ring-[#2F56A6]">
               <option value="">Semua Jenis</option>
@@ -143,9 +122,6 @@ export default function StatusBarangAdmin() {
             </select>
           </div>
 
-          {/* =========================================
-              TABLE
-          ========================================= */}
           <div className="bg-white rounded-[16px] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] border border-gray-100 overflow-hidden">
             <div className="overflow-x-auto [&::-webkit-scrollbar]:hidden">
               <table className="w-full text-left border-collapse min-w-[900px]">
@@ -185,9 +161,6 @@ export default function StatusBarangAdmin() {
             </div>
           </div>
 
-          {/* =========================================
-              PAGINATION
-          ========================================= */}
           <div className="flex justify-end gap-1.5 mt-6">
             <Page number={1} active />
             <Page number={2} />
@@ -202,9 +175,6 @@ export default function StatusBarangAdmin() {
   )
 }
 
-// =========================================
-// KOMPONEN PAGINATION
-// =========================================
 function Page({ number, active }: { number: any, active?: boolean }) {
   if (number === "...") {
     return (

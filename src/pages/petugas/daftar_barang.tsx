@@ -2,7 +2,6 @@ import { useState } from "react"
 import { Input } from "@/components/ui/input"
 import { Search, Clock, User, Plus, MoreVertical, ChevronRight } from "lucide-react"
 import { PetugasNav } from "@/components/PetugasNav"
-// 1. Import komponen modal yang sudah kamu buat sebelumnya
 import { ModalDetailBarang } from "@/components/modals/petugas/ModalDetailBarang" 
 
 export default function DaftarBarangCustomer() {
@@ -67,8 +66,6 @@ export default function DaftarBarangCustomer() {
 
   const [activeFilter, setActiveFilter] = useState("Terbaru")
   const [searchQuery, setSearchQuery] = useState("")
-
-  // 2. Tambahkan State untuk mengontrol Modal
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedItem, setSelectedItem] = useState(null)
 
@@ -98,7 +95,6 @@ export default function DaftarBarangCustomer() {
     }
   }
 
-  // 3. Fungsi untuk membuka modal dan menset data barang yang dipilih
   const handleOpenModal = (item: any) => {
     setSelectedItem(item)
     setIsModalOpen(true)
@@ -217,7 +213,6 @@ export default function DaftarBarangCustomer() {
                             <span className="text-[#1A1A1A] font-bold text-[14px]">Keterangan</span>
                             <span className="text-[#2F56A6] text-[13px] font-bold pl-0.5">-</span>
                           </div>
-                          {/* 4. Panggil fungsi handleOpenModal saat icon Chevron di klik */}
                           <div 
                             onClick={() => handleOpenModal(item)}
                             className="w-7 h-7 bg-[#EFEFEF] hover:bg-[#E5E5E5] rounded-full flex items-center justify-center cursor-pointer transition-colors mb-0.5 active:scale-95"
@@ -239,7 +234,6 @@ export default function DaftarBarangCustomer() {
         <Plus size={28} className="text-[#2F56A6]" strokeWidth={3} />
       </button>
 
-      {/* 5. Render Komponen Modal di sini */}
       <ModalDetailBarang 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
