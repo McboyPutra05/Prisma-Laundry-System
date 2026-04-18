@@ -2,55 +2,57 @@ import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
 import { Search, Bell, Settings, Clock, User, ChevronRight } from "lucide-react"
 import { CustomerNav } from "@/components/CustomerNav"
+import { useState, useEffect } from "react"
 
 export default function HomeCustomer() {
-  const items = [
-    {
-      name: "Dream Story",
-      qty: "100 Lusin",
-      date: "17 Feb 2026",
-      customer: "Bp. Udin/Brekele",
-      code: "J 400",
-    },
-    {
-      name: "Luxurius Denim",
-      qty: "99 Lusin",
-      date: "17 Feb 2026",
-      customer: "Bp. Udin/RT",
-      code: "J 361",
-    },
-    {
-      name: "Luxurius Denim",
-      qty: "99 Lusin",
-      date: "17 Feb 2026",
-      customer: "Bp. Udin/RT",
-      code: "J 361",
-    },
-  ]
+  const [items, setItems] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchBarangMasuk = async () => {
+      try {
+        const response = await fetch("http://localhost:8080/api/v1/status-barang");
+        const result = await response.json();
+
+        if (response.ok && result.data) {
+          const formattedData = result.data.map((item: any) => {
+            const dateObj = new Date(item.created_at);
+            const formattedDate = dateObj.toLocaleDateString('id-ID', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric'
+            });
+
+            return {
+              name: item.desc || "Cucian",
+              qty: item.qty,
+              date: formattedDate,
+              customer: item.customer_name,
+              code: item.code,
+            };
+          });
+          
+          setItems(formattedData);
+        }
+      } catch (error) {
+        console.error("Gagal mengambil data barang:", error);
+      }
+    };
+
+    fetchBarangMasuk();
+  }, []);
 
   const bgBlue = "#2F56A6"
 
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
 
-      {/* =========================================
-          PANGGIL KOMPONEN NAVIGASI
-      ========================================= */}
       <CustomerNav />
-
-      {/* =========================================
-          MAIN CONTENT AREA 
-      ========================================= */}
       <div className="flex-1 flex flex-col md:ml-64 w-full relative">
-        
-        {/* =========================================
-            STICKY NAVBAR
-        ========================================= */}
         <div 
           className="sticky top-0 z-40 w-full px-6 py-4 flex justify-between items-center shadow-sm" 
           style={{ backgroundColor: bgBlue }}
         >
-          {/* User Profile */}
+
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full border-[1.5px] border-white flex items-center justify-center text-white">
               <User size={20} />
@@ -61,7 +63,6 @@ export default function HomeCustomer() {
             </div>
           </div>
 
-          {/* Notification & Settings */}
           <div className="flex gap-4 text-white items-center">
             <div className="relative cursor-pointer hover:opacity-80 transition-opacity">
               <Bell size={22} strokeWidth={1.5} />
@@ -71,10 +72,7 @@ export default function HomeCustomer() {
           </div>
         </div>
 
-        {/* BACKGROUND BIRU EKSTENSI (Scrollable) */}
         <div className="w-full pt-4 pb-[64px]" style={{ backgroundColor: bgBlue }}></div>
-
-        {/* SEARCH CARD */}
         <div className="px-6 -mt-10 relative z-10 w-full max-w-4xl mx-auto">
           <Card className="rounded-[16px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-5 border-none bg-white">
             <p className="font-bold text-[#1A1A1A] mb-3 text-[15px]">Cari Barang</p>
@@ -90,7 +88,6 @@ export default function HomeCustomer() {
           </Card>
         </div>
 
-        {/* LIST BARANG MASUK */}
         <div className="px-6 mt-8 flex-1 w-full max-w-4xl mx-auto pb-28 md:pb-10">
           
           <div className="flex justify-between items-center mb-5">

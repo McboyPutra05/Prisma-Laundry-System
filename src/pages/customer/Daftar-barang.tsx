@@ -1,69 +1,52 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Input } from "@/components/ui/input"
 import { Search, Clock, User, Plus, MoreVertical, ChevronRight } from "lucide-react"
 import { CustomerNav } from "@/components/CustomerNav"
-// 1. Import komponen modal yang sudah kamu buat sebelumnya
 import { ModalEditBarang } from "@/components/modals/customer/ModalEditBarang" 
 
 export default function DaftarBarangCustomer() {
-  const allItems = [
-    {
-      name: "Dream Story",
-      qty: "100 Lusin",
-      date: "17 Feb 2026",
-      customer: "Bp. Udin/Brekele",
-      code: "J 400",
-      status: "Belum diproses"
-    },
-    {
-      name: "Dream Story",
-      qty: "100 Lusin",
-      date: "17 Feb 2026",
-      customer: "Bp. Udin/Brekele",
-      code: "J 400",
-      status: "Belum diproses"
-    },
-    {
-      name: "Dream Story",
-      qty: "100 Lusin",
-      date: "17 Feb 2026",
-      customer: "Bp. Udin/Brekele",
-      code: "J 400",
-      status: "Belum diproses"
-    },
-    {
-      name: "Luxurius Denim",
-      qty: "50 Lusin",
-      date: "16 Feb 2026",
-      customer: "Bp. Udin/RT",
-      code: "J 385",
-      status: "Sedang diproses"
-    },
-    {
-      name: "Vintage Jeans",
-      qty: "75 Lusin",
-      date: "15 Feb 2026",
-      customer: "Bp. Udin/Brekele",
-      code: "J 370",
-      status: "Sedang diproses"
-    },
-    {
-      name: "Classic Blue",
-      qty: "120 Lusin",
-      date: "10 Feb 2026",
-      customer: "Bp. Udin/RT",
-      code: "J 350",
-      status: "Selesai"
-    },
-    {
-      name: "Black Denim",
-      qty: "80 Lusin",
-      date: "08 Feb 2026",
-      customer: "Bp. Udin/Brekele",
-      code: "J 340",
-      status: "Selesai"
-    },
-  ]
+  const [allItems, setAllItems] = useState<any[]>([])
+
+  useEffect(() => {
+    const fetchDaftarBarang = async () => {
+      try {
+        const response = await fetch("http://localhost:8080/api/v1/status-barang");
+        const result = await response.json();
+
+        if (response.ok && result.data) {
+          const formattedData = result.data.map((item: any) => {
+            const dateObj = new Date(item.created_at);
+            const formattedDate = dateObj.toLocaleDateString('id-ID', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric'
+            });
+
+            let uiStatus = item.status;
+            if (item.status === "Diproses") {
+              uiStatus = "Sedang diproses";
+            }
+
+            return {
+              id: item.id,
+              name: item.desc || "Cucian",
+              qty: item.qty,
+              date: formattedDate,
+              customer: item.customer_name,
+              code: item.code,
+              status: uiStatus
+            };
+          });
+          
+          setAllItems(formattedData);
+        }
+      } catch (error) {
+        console.error("Gagal mengambil data daftar barang:", error);
+      }
+    };
+
+    fetchDaftarBarang();
+  }, []);
 
   const [activeFilter, setActiveFilter] = useState("Terbaru")
   const [searchQuery, setSearchQuery] = useState("")
@@ -98,7 +81,6 @@ export default function DaftarBarangCustomer() {
     }
   }
 
-  // 3. Fungsi untuk membuka modal dan menset data barang yang dipilih
   const handleOpenModal = (item: any) => {
     setSelectedItem(item)
     setIsModalOpen(true)
@@ -239,7 +221,6 @@ export default function DaftarBarangCustomer() {
         <Plus size={28} className="text-[#2F56A6]" strokeWidth={3} />
       </button>
 
-      {/* 5. Render Komponen Modal di sini */}
       <ModalEditBarang 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 

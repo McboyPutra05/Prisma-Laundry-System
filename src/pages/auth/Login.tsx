@@ -1,57 +1,104 @@
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Link } from "@tanstack/react-router"
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useNavigate } from "@tanstack/react-router";
 
 export default function Login() {
+  const navigate = useNavigate();
+
+  const [noWa, setNoWa] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleLogin = async () => {
+    if (!noWa || !password) {
+      setError("No WA dan Password wajib diisi");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const res = await fetch("http://localhost:8080/api/v1/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          phone: noWa,
+          password: password,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Login gagal");
+      }
+
+      localStorage.setItem("token", data.token);
+
+      const role = data.user.role;
+
+      if (role === "admin") {
+        navigate({ to: "/admin/dashboard" });
+      } else if (role === "petugas") {
+        navigate({ to: "/petugas/dashboard" });
+      } else {
+        navigate({ to: "/customer/home" });
+      }
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Terjadi kesalahan yang tidak terduga");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex flex-col md:flex-row">
-
-      {/* LEFT SECTION */}
       <div className="w-full md:w-1/2 flex flex-col justify-between px-8 pt-10 md:px-16 lg:px-24">
-
         <div className="max-w-[420px] w-full">
-
-          {/* LOGO */}
-          <div className="flex items-center gap-3 mb-10">
+          <div className="flex items-center mb-10">
             <img
-              src="/images/logo-pl-blue.png"
+              src="/images/Logo-PL.png"
               alt="Prisma Laundry"
-              className="w-9 h-auto object-contain"
+              className="w-20 h-auto object-contain"
             />
-            <span className="text-[18px] font-semibold text-gray-800 tracking-wide">
+            <span className="text-[18px] font-bold text-gray-800 tracking-wide">
               Prisma Laundry
             </span>
           </div>
 
-          {/* TITLE */}
           <div className="mb-8">
             <h1 className="text-[30px] md:text-[36px] font-bold text-[#284A96] mb-3">
               Selamat Datang
             </h1>
 
             <p className="text-[14px] text-gray-600 leading-relaxed">
-              Silahkan login menggunakan no.WA anda, dan password yang sudah
-              diberikan pada WA anda. Mohon untuk cek berkala No.Wa anda untuk
-              mendapatkan PASSWORD
+              Silahkan login menggunakan no.WA anda dan password dari WhatsApp
             </p>
           </div>
 
-          {/* FORM */}
           <div className="flex flex-col gap-6">
-
-            {/* NO WA */}
             <div className="flex flex-col gap-2">
               <label className="text-sm font-semibold text-gray-700">
                 Masukkan No.WA <span className="text-red-500">*</span>
               </label>
 
               <Input
-                placeholder="No. WA"
-                className="h-[52px] rounded-full bg-[#EEF2F8] border border-[#284A96] placeholder:text-[#7C93BA]"
+                value={noWa}
+                onChange={(e) => setNoWa(e.target.value)}
+                placeholder="08xxxxxxxxxx"
+                className="h-[52px] rounded-full bg-[#EEF2F8] border border-[#284A96]"
               />
             </div>
 
-            {/* PASSWORD */}
             <div className="flex flex-col gap-2">
               <label className="text-sm font-semibold text-gray-700">
                 Masukkan Password <span className="text-red-500">*</span>
@@ -59,45 +106,35 @@ export default function Login() {
 
               <Input
                 type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password"
-                className="h-[52px] rounded-full bg-[#EEF2F8] border border-[#284A96] placeholder:text-[#7C93BA]"
+                className="h-[52px] rounded-full bg-[#EEF2F8] border border-[#284A96]"
               />
             </div>
-
           </div>
 
-          {/* BUTTON LOGIN */}
+          {error && <p className="text-red-500 text-sm mt-4">{error}</p>}
+
           <div className="mt-10">
-            <Button className="w-full h-[54px] rounded-full bg-[#284A96] hover:bg-[#1f3c7a] text-white text-[16px] font-semibold">
-              Login
+            <Button
+              onClick={handleLogin}
+              disabled={loading}
+              className="w-full h-[54px] rounded-full bg-[#284A96] text-white"
+            >
+              {loading ? "Loading..." : "Login"}
             </Button>
           </div>
-
-          {/* HELP TEXT */}
-          <div className="mt-5 text-center md:text-left">
-            <p className="text-[13px] text-gray-500">
-              Belum dapat pesan?{" "}
-              <span className="font-semibold underline cursor-pointer hover:text-black">
-                Klik disini!
-              </span>
-            </p>
-          </div>
-
         </div>
-
       </div>
 
-      {/* RIGHT ILLUSTRATION */}
-      <div className="w-full md:w-1/2 flex items-end justify-center pt-10 md:pt-0">
-
+      <div className="w-full md:w-1/2 flex items-center justify-center p-10 md:p-20">
         <img
-          src="/images/login-illustration.png"
+          src="/images/Ilustrasi-login.png"
           alt="Login Illustration"
-          className="w-[85%] md:w-[70%] max-w-[460px] object-contain"
+          className="w-[80%] md:w-[95%] max-w-full"
         />
-
       </div>
-
     </div>
-  )
+  );
 }
