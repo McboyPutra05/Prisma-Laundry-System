@@ -1,0 +1,128 @@
+import { useState, useEffect } from "react"
+import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { Edit, X } from "lucide-react"
+
+interface ModalPengeluaranProps {
+  isOpen: boolean
+  onClose: () => void
+}
+
+export function ModalPengeluaran({ isOpen, onClose }: ModalPengeluaranProps) {
+  const [tanggal, setTanggal] = useState("")
+  const [total, setTotal] = useState("")
+  
+  // State khusus untuk sistem input Tags (Barang)
+  const [barangInput, setBarangInput] = useState("")
+  const [barangList, setBarangList] = useState<string[]>([""])
+
+  // Reset form tiap kali modal dibuka
+  useEffect(() => {
+    if (isOpen) {
+      setTanggal("")
+      setTotal("")
+      setBarangInput("")
+      setBarangList([""]) 
+    }
+  }, [isOpen])
+
+  // Fungsi untuk menambah tag barang saat menekan tombol Enter
+  const handleAddBarang = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && barangInput.trim() !== '') {
+      e.preventDefault()
+      setBarangList([...barangList, barangInput.trim()])
+      setBarangInput("")
+    }
+  }
+
+  // Fungsi untuk menghapus tag barang saat tombol "X" diklik
+  const handleRemoveBarang = (itemToRemove: string) => {
+    setBarangList(barangList.filter(item => item !== itemToRemove))
+  }
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="bg-[#F4F7FC] sm:max-w-[540px] max-h-[90vh] overflow-y-auto p-6 rounded-[32px] border-none shadow-2xl [&>button]:hidden">
+        
+        {/* BADGE TITLE (Disamakan posisinya dengan ModalTagihan) */}
+        <div className="flex justify-center -mt-2 mb-4">
+          <div className="bg-[#2F56A6] text-white flex items-center gap-2.5 px-6 py-3 rounded-xl shadow-md">
+            <Edit size={20} strokeWidth={2.5} />
+            <span className="font-bold text-[17px] tracking-wide">Data Pengeluaran</span>
+          </div>
+        </div>
+
+        {/* FORM FIELDS */}
+        <div className="flex flex-col gap-4 mt-2">
+          
+          {/* Field Tanggal */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Tanggal</label>
+            <input 
+              type="text" 
+              placeholder="cth: 01/02/2026"
+              value={tanggal}
+              onChange={(e) => setTanggal(e.target.value)}
+              className="h-[48px] px-4 rounded-[14px] bg-white border border-gray-300 text-[#1A1A1A] font-medium outline-none focus-visible:ring-1 focus-visible:ring-[#2F56A6] focus-visible:border-[#2F56A6] shadow-sm transition-all"
+            />
+          </div>
+
+          {/* Field Barang (Dynamic Tags) */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Barang</label>
+            <div className="min-h-[48px] w-full border border-gray-300 rounded-[14px] p-2 flex flex-wrap gap-2 items-center focus-within:ring-1 focus-within:ring-[#2F56A6] focus-within:border-[#2F56A6] transition-all bg-white cursor-text shadow-sm">
+              {barangList.map((item, idx) => (
+                <div key={idx} className="bg-[#2F56A6] text-white px-2.5 py-1 rounded-[8px] flex items-center gap-2 text-[13px] font-medium shadow-sm">
+                  <button onClick={() => handleRemoveBarang(item)} className="hover:text-gray-300 transition-colors outline-none">
+                    <X size={14} strokeWidth={3} />
+                  </button>
+                  {item}
+                </div>
+              ))}
+              <input 
+                type="text"
+                value={barangInput}
+                onChange={(e) => setBarangInput(e.target.value)}
+                onKeyDown={handleAddBarang}
+                placeholder={barangList.length === 0 ? "Ketik barang lalu tekan Enter..." : ""}
+                className="flex-1 min-w-[150px] outline-none bg-transparent text-[14px] text-[#1A1A1A] font-medium px-1 h-full placeholder:text-gray-400"
+              />
+            </div>
+          </div>
+
+          {/* Field Total */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Total</label>
+            <input 
+              type="text" 
+              placeholder="cth: 15.000"
+              value={total}
+              onChange={(e) => setTotal(e.target.value)}
+              className="h-[48px] px-4 rounded-[14px] bg-white border border-gray-300 text-[#1A1A1A] font-medium outline-none focus-visible:ring-1 focus-visible:ring-[#2F56A6] focus-visible:border-[#2F56A6] shadow-sm transition-all"
+            />
+          </div>
+
+        </div>
+
+        {/* BUTTONS */}
+        <div className="flex justify-between items-center mt-8 pt-2">
+          <button 
+            onClick={onClose}
+            className="w-[45%] h-[52px] bg-[#F16E36] hover:bg-[#d95c29] text-white rounded-full font-bold text-[15px] shadow-md transition-all active:scale-95 outline-none"
+          >
+            Kembali
+          </button>
+          <button 
+            onClick={() => {
+              console.log({ tanggal, barangList, total })
+              onClose()
+            }}
+            className="w-[45%] h-[52px] bg-[#0A52C6] hover:bg-[#08419e] text-white rounded-full font-bold text-[15px] shadow-md transition-all active:scale-95 outline-none"
+          >
+            Tambah Data
+          </button>
+        </div>
+
+      </DialogContent>
+    </Dialog>
+  )
+}

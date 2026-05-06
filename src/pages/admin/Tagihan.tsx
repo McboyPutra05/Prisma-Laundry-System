@@ -1,24 +1,61 @@
 import { User, ChevronDown, Search, Download, Calendar } from "lucide-react"
 import { AdminNav } from "@/components/AdminNav"
 import { useNavigate } from "@tanstack/react-router"
+import { useState, useEffect } from "react"
 
 export default function TagihanAdmin() {
   const navigate = useNavigate()
-  const rows = [
-    { no: 1, customer: "Bp. Udin", jan:"347.678.500", feb:"347.678.500", mar:"347.678.500", apr:"34.678.500", may:"347.678.500", jun:"347.678.550", jul:"347.678.500", aug:"347.678.500", sep:"347.678.500", oct:"347.678.500", nov:"347.678.500", dec:"347.678.500" },
-    { no: 2, customer: "Bp. Dedi", jan:"34.678.500", feb:"34.678.500", mar:"34.678.500", apr:"31.678.500", may:"34.678.500", jun:"34.678.600", jul:"34.678.500", aug:"34.678.500", sep:"34.678.500", oct:"34.678.500", nov:"34.678.500", dec:"34.678.500" },
-    { no: 3, customer: "Tk. Baru", jan:"61.500.000", feb:"61.500.000", mar:"61.500.000", apr:"59.750.000", may:"59.750.000", jun:"59.750.050", jul:"61.500.000", aug:"61.500.000", sep:"61.500.000", oct:"61.500.000", nov:"61.500.000", dec:"61.500.000" },
-    { no: 4, customer: "JCC", jan:"59.750.000", feb:"59.750.000", mar:"59.750.000", apr:"58.750.000", may:"59.750.000", jun:"59.750.100", jul:"59.750.000", aug:"59.750.000", sep:"59.750.000", oct:"59.750.000", nov:"59.750.000", dec:"59.750.000" },
-    { no: 5, customer: "Calbin", jan:"131.000.000", feb:"131.000.000", mar:"131.000.000", apr:"130.000.000", may:"131.000.000", jun:"131.000.200", jul:"131.000.000", aug:"131.000.000", sep:"131.000.000", oct:"131.000.000", nov:"131.000.000", dec:"131.000.000" },
-    { no: 6, customer: "Balcano", jan:"35.000.000", feb:"35.000.000", mar:"35.000.000", apr:"33.000.000", may:"35.000.000", jun:"35.000.300", jul:"35.000.000", aug:"35.000.000", sep:"35.000.000", oct:"35.000.000", nov:"35.000.000", dec:"35.000.000" },
-    { no: 7, customer: "Rusdi", jan:"23.000.000", feb:"23.000.000", mar:"23.000.000", apr:"22.000.000", may:"23.000.000", jun:"23.000.400", jul:"23.000.000", aug:"23.000.000", sep:"23.000.000", oct:"23.000.000", nov:"23.000.000", dec:"23.000.000" },
-  ]
-const handleCustomerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  
+  // 1. State untuk menampung data tagihan dari API
+  const [rows, setRows] = useState<any[]>([])
+
+  // 2. Fetch data dari Backend
+  useEffect(() => {
+    const fetchTagihan = async () => {
+      try {
+        const response = await fetch("http://localhost:8080/api/v1/tagihan", {
+          headers: {
+            "Content-Type": "application/json",
+          }
+        });
+        const result = await response.json();
+
+        if (response.ok && result.data) {
+          // Mapping data dari backend ke format yang dibutuhkan UI
+          const formattedData = result.data.map((item: any, index: number) => ({
+            no: index + 1,
+            customer: item.customer_name || "-",
+            jan: item.jan || "0",
+            feb: item.feb || "0",
+            mar: item.mar || "0",
+            apr: item.apr || "0",
+            may: item.may || "0",
+            jun: item.jun || "0",
+            jul: item.jul || "0",
+            aug: item.aug || "0",
+            sep: item.sep || "0",
+            oct: item.oct || "0",
+            nov: item.nov || "0",
+            dec: item.dec || "0"
+          }));
+          
+          setRows(formattedData);
+        }
+      } catch (error) {
+        console.error("Gagal mengambil data tagihan:", error);
+      }
+    };
+
+    fetchTagihan();
+  }, []);
+
+  const handleCustomerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selected = e.target.value
     if (selected) {
       navigate({ to: `/admin/tagihan/${selected}` })
     }
   }
+
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
       
@@ -120,32 +157,40 @@ const handleCustomerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
                 </thead>
 
                 <tbody>
-                  {rows.map((row, i) => (
-                    <tr 
-                      key={row.no} 
-                      className={`
-                        border-b border-gray-100 
-                        transition-colors duration-150
-                        hover:bg-blue-50/30
-                        ${i % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}
-                      `}
-                    >
-                      <td className="px-5 py-3.5 text-center text-gray-700 font-medium">{row.no}</td>
-                      <td className="px-5 py-3.5 text-left font-semibold text-gray-800">{row.customer}</td>
-                      <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.jan}</td>
-                      <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.feb}</td>
-                      <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.mar}</td>
-                      <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.apr}</td>
-                      <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.may}</td>
-                      <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.jun}</td>
-                      <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.jul}</td>
-                      <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.aug}</td>
-                      <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.sep}</td>
-                      <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.oct}</td>
-                      <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.nov}</td>
-                      <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.dec}</td>
+                  {rows.length > 0 ? (
+                    rows.map((row, i) => (
+                      <tr 
+                        key={row.no} 
+                        className={`
+                          border-b border-gray-100 
+                          transition-colors duration-150
+                          hover:bg-blue-50/30
+                          ${i % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}
+                        `}
+                      >
+                        <td className="px-5 py-3.5 text-center text-gray-700 font-medium">{row.no}</td>
+                        <td className="px-5 py-3.5 text-left font-semibold text-gray-800">{row.customer}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.jan}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.feb}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.mar}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.apr}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.may}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.jun}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.jul}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.aug}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.sep}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.oct}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.nov}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.dec}</td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={14} className="px-5 py-8 text-center text-gray-500 font-medium">
+                        Belum ada data tagihan.
+                      </td>
                     </tr>
-                  ))}
+                  )}
                 </tbody>
 
               </table>

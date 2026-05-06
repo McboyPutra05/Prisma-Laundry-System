@@ -1,24 +1,54 @@
-import { Search, Download, Calendar, User, ChevronDown, Receipt, FileText, Package } from "lucide-react"
+import { Search, Download, Calendar, User, ChevronDown, Receipt, FileText, Package, Plus } from "lucide-react"
 import { AdminNav } from "@/components/AdminNav"
 import { useParams, useNavigate } from "@tanstack/react-router"
+import { useState, useEffect } from "react"
+import { ModalTagihan } from "@/components/modals/admin/ModalTagihan" 
 
 export default function TagihanRinci() {
   const navigate = useNavigate()
   
-  // Mengambil Parameter Customer dari URL (Misal: 'udin' atau 'dedi')
+  // Mengambil Parameter Customer dari URL
   const { customerId } = useParams({ strict: false })
 
-  const detailInvoice = [
-    { no: "1", tgl: "03/02/2026", qty: "240", item: "c panjang dws", trt: "bio scrb w", harga: "10.000", total: "2.400.000" },
-    { no: "-", tgl: "J 319", qty: "335", item: "c panjang dws", trt: "bio scrb w sbk tbl", harga: "13.000", total: "4.355.000" },
-    { no: "-", tgl: "-", qty: "331", item: "c panjang dws", trt: "bio scrb w sbk", harga: "11.500", total: "3.806.500" },
-    { no: "-", tgl: "-", qty: "179", item: "c panjang dws", trt: "garment", harga: "3.000", total: "537.000" },
-    { highlight: "DREAM STORY" },
-    { no: "2", tgl: "03/02/2026", qty: "1200", item: "c panjang dws", trt: "bio scrb w rkl sbk tbl", harga: "14.500", total: "17.400.000" },
-    { highlight: "LUXURIUS DENIM" },
-    { no: "3", tgl: "04/02/2026", qty: "830", item: "c panjang dws", trt: "bio scrab w rkl", harga: "11.500", total: "9.545.000" },
-    { no: "-", tgl: "J 320", qty: "370", item: "c panjang dws", trt: "bio scrab w rkl sbk tbl", harga: "14.500", total: "5.365.000" },
-  ]
+  // State untuk data API
+  const [detailInvoice, setDetailInvoice] = useState<any[]>([])
+  const [summary, setSummary] = useState({
+    totalBulanIni: "0",
+    totalBelumDibayar: "0",
+    jumlahPO: "0"
+  })
+
+  // State untuk mengontrol Modal Popup
+  const [isModalOpen, setIsModalOpen] = useState(false)
+
+  // Fetch data dari API Backend
+  useEffect(() => {
+    const fetchTagihanRinci = async () => {
+      if (!customerId) return;
+      
+      try {
+        const response = await fetch(`http://localhost:8080/api/v1/tagihan/rinci/${customerId}`, {
+          headers: {
+            "Content-Type": "application/json",
+          }
+        });
+        const result = await response.json();
+
+        if (response.ok && result.data) {
+          setDetailInvoice(result.data.details || []);
+          setSummary({
+            totalBulanIni: result.data.summary?.total_bulan_ini?.toLocaleString('id-ID') || "0",
+            totalBelumDibayar: result.data.summary?.total_belum_dibayar?.toLocaleString('id-ID') || "0",
+            jumlahPO: result.data.summary?.jumlah_po || "0"
+          });
+        }
+      } catch (error) {
+        console.error("Gagal mengambil detail tagihan rinci:", error);
+      }
+    };
+
+    fetchTagihanRinci();
+  }, [customerId]);
 
   const handleKembali = (e: React.ChangeEvent<HTMLSelectElement>) => {
     if (e.target.value === "kembali") {
@@ -52,25 +82,32 @@ export default function TagihanRinci() {
         </header>
 
         {/* CONTAINER KONTEN HALAMAN */}
-        <div className="px-4 sm:px-6 md:px-10 pt-24 md:pt-8 pb-12 w-full max-w-[1400px] mx-auto flex-1">
+        <div className="px-4 sm:px-6 md:px-10 pt-24 md:pt-8 pb-12 w-full max-w-[1400px] mx-auto flex-1 relative">
           
-          {/* JUDUL UTAMA */}
-          <div className="mb-6 md:mb-8">
+          {/* JUDUL UTAMA & TOMBOL MASUKKAN DATA */}
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 md:mb-8">
             <h1 className="text-[28px] md:text-[32px] font-extrabold text-[#1A1A1A] tracking-tight">Tagihan Customer</h1>
+            
+            {/* Tombol Tambah Data */}
+            <button 
+              onClick={() => setIsModalOpen(true)}
+              className="bg-[#4285F4] hover:bg-[#3367D6] text-white px-5 py-2.5 rounded-[10px] font-bold text-[14px] flex items-center gap-2 shadow-sm active:scale-95 transition-all"
+            >
+              <Plus size={18} strokeWidth={2.5} /> Masukkan Data
+            </button>
           </div>
 
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
             
             {/* 3 Summary Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-              
               <div className="bg-white border-2 border-[#4285F4] rounded-[12px] p-5 shadow-sm flex flex-col gap-4">
                 <div className="flex items-center gap-3">
                   <div className="bg-[#4285F4] text-white p-1.5 rounded-[8px]"><Receipt size={20} strokeWidth={2.5}/></div>
                   <span className="font-bold text-[#1A1A1A] text-[14px]">Total Tagihan Bulan Ini</span>
                 </div>
                 <div className="flex justify-between items-end">
-                  <h3 className="font-extrabold text-[22px] md:text-[24px] text-[#1A1A1A] tracking-tight">Rp 215.000.000</h3>
+                  <h3 className="font-extrabold text-[22px] md:text-[24px] text-[#1A1A1A] tracking-tight">Rp {summary.totalBulanIni}</h3>
                   <div className="flex flex-col items-end text-[10px] font-bold"><span className="text-[#059669]">+12 %</span><span className="text-gray-500">Last Month</span></div>
                 </div>
               </div>
@@ -81,7 +118,7 @@ export default function TagihanRinci() {
                   <span className="font-bold text-[#1A1A1A] text-[14px]">Total Tagihan Belum dibayar</span>
                 </div>
                 <div className="flex justify-between items-end">
-                  <h3 className="font-extrabold text-[22px] md:text-[24px] text-[#1A1A1A] tracking-tight">Rp 890.000.000</h3>
+                  <h3 className="font-extrabold text-[22px] md:text-[24px] text-[#1A1A1A] tracking-tight">Rp {summary.totalBelumDibayar}</h3>
                   <div className="flex flex-col items-end text-[10px] font-bold text-gray-500"><span>Desember - saat ini</span></div>
                 </div>
               </div>
@@ -93,18 +130,16 @@ export default function TagihanRinci() {
                 </div>
                 <div className="flex justify-between items-end">
                   <div className="flex items-baseline gap-1">
-                    <h3 className="font-extrabold text-[22px] md:text-[24px] text-[#1A1A1A] tracking-tight">30</h3>
+                    <h3 className="font-extrabold text-[22px] md:text-[24px] text-[#1A1A1A] tracking-tight">{summary.jumlahPO}</h3>
                     <span className="font-bold text-[14px] text-[#1A1A1A]">po</span>
                   </div>
                   <div className="flex flex-col items-end text-[10px] font-bold text-gray-500"><span>Bulan Februari</span></div>
                 </div>
               </div>
-
             </div>
 
             {/* Search, Filters, Export */}
             <div className="flex flex-col lg:flex-row justify-between items-end gap-4 mb-6">
-              
               <div className="flex items-center border-[2px] border-[#4285F4] rounded-[10px] overflow-hidden bg-white h-[44px] w-full lg:w-[300px]">
                 <div className="bg-[#4285F4] h-full w-[44px] flex items-center justify-center text-white flex-shrink-0">
                   <Search size={20} strokeWidth={2.5}/>
@@ -136,10 +171,9 @@ export default function TagihanRinci() {
                   <Download size={18} strokeWidth={2.5} /> Export Tagihan
                 </button>
               </div>
-
             </div>
 
-            {/* Tabel Surat Jalan Invoice (UI ASLI TIDAK DIUBAH) */}
+            {/* Tabel Surat Jalan Invoice */}
             <div className="bg-[#E2E8F0] p-4 md:p-6 rounded-[20px] shadow-inner overflow-x-auto [&::-webkit-scrollbar]:h-[8px] [&::-webkit-scrollbar-thumb]:bg-gray-400 hover:[&::-webkit-scrollbar-thumb]:bg-gray-500 [&::-webkit-scrollbar-thumb]:rounded-full">
               <table className="w-full text-center border-collapse border border-black min-w-[800px] bg-white">
                 <thead>
@@ -179,6 +213,13 @@ export default function TagihanRinci() {
                       </tr>
                     )
                   })}
+                  {detailInvoice.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="border border-black py-8 text-center text-gray-500 font-medium">
+                        Tidak ada data rincian tagihan untuk customer ini.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -186,6 +227,13 @@ export default function TagihanRinci() {
           </div>
         </div>
       </div>
+
+      <ModalTagihan 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)} 
+        customerName={`ID: ${customerId || "Customer"}`} 
+      />
+
     </div>
   )
 }

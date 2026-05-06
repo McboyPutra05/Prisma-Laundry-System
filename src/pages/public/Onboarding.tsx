@@ -62,7 +62,7 @@ export default function Onboarding() {
         {/* REVISI: FRAME LOGO DIPERBAIKI */}
         {/* Menggunakan left-1/2 dan -translate-x-1/2 agar presisi di tengah, ditambah w-max agar tidak terpotong */}
         <div className="absolute top-10 left-1/2 -translate-x-1/2 md:top-12 md:left-12 md:translate-x-0 bg-white/95 backdrop-blur-sm rounded-full px-4 py-2.5 md:px-5 md:py-2.5 flex items-center shadow-2xl z-20 w-max">
-          <img src="/images/Logo-PL.png" alt="Logo" className="w-12 h-auto mr-2 md:mr-0 md:w-18 md:h-20" />
+          <img src="/images/Logo-PL.png" alt="Logo" className="w-18 h-20 mr-2 md:mr-0 md:w-18 md:h-20" />
           <span className="text-[16px] md:text-[20px] font-bold text-gray-800 tracking-tight">
             Prisma Laundry
           </span>

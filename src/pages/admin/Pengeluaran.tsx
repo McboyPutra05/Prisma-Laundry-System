@@ -2,6 +2,9 @@ import { useState } from "react"
 import { User, ChevronDown, Search, Plus, Download, Calendar } from "lucide-react"
 import { AdminNav } from "@/components/AdminNav"
 
+// Import modal yang baru dibuat (pastikan path ini sudah benar)
+import { ModalPengeluaran } from "@/components/modals/admin/ModalPengeluaran"
+
 export default function PengeluaranAdmin() {
   const data = [
     "Januari",
@@ -13,6 +16,10 @@ export default function PengeluaranAdmin() {
 
   const [searchText, setSearchText] = useState("")
   const [selectedBulan, setSelectedBulan] = useState("")
+  
+  // State untuk kontrol Modal
+  const [isModalOpen, setIsModalOpen] = useState(false)
+
   const filteredData = data.filter((bulan) => {
     const matchesSearch = bulan.toLowerCase().includes(searchText.toLowerCase())
     const matchesBulan = selectedBulan === "" || selectedBulan === "Pilih Bulan" || bulan === selectedBulan
@@ -45,7 +52,11 @@ export default function PengeluaranAdmin() {
               Pengeluaran Bulanan
             </h1>
 
-            <button className="bg-gradient-to-r from-[#4F7CF3] to-[#3A66E0] text-white px-6 py-3 rounded-xl flex items-center gap-2 font-medium shadow-sm">
+            {/* BUTTON TAMBAH DATA (Trigger Modal) */}
+            <button 
+              onClick={() => setIsModalOpen(true)}
+              className="bg-gradient-to-r from-[#4F7CF3] to-[#3A66E0] hover:opacity-90 text-white px-6 py-3 rounded-xl flex items-center gap-2 font-medium shadow-sm transition-opacity"
+            >
               <Plus size={18} />
               Tambah Data
             </button>
@@ -96,7 +107,7 @@ export default function PengeluaranAdmin() {
                     Pengeluaran Bulan {bulan}
                   </h2>
 
-                  <button className="bg-gradient-to-r from-[#4F7CF3] to-[#3A66E0] text-white px-5 py-2.5 rounded-xl flex items-center gap-2 text-sm font-medium shadow-sm">
+                  <button className="bg-gradient-to-r from-[#4F7CF3] to-[#3A66E0] hover:opacity-90 text-white px-5 py-2.5 rounded-xl flex items-center gap-2 text-sm font-medium shadow-sm transition-opacity">
                     <Download size={16} />
                     Export Pengeluaran
                   </button>
@@ -111,6 +122,13 @@ export default function PengeluaranAdmin() {
 
         </div>
       </div>
+
+      {/* PANGGIL KOMPONEN MODAL DI SINI */}
+      <ModalPengeluaran 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)} 
+      />
+
     </div>
   )
 }

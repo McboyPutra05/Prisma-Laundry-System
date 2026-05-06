@@ -1,54 +1,44 @@
 import { Search, Plus, User, ChevronDown } from "lucide-react"
 import { AdminNav } from "@/components/AdminNav"
+import { useState, useEffect } from "react"
+// 1. Import komponen modal yang baru kita buat
+import { ModalTambahBarang } from "@/components/modals/admin/ModalTambahBarang"
 
 export default function StatusBarangAdmin() {
-  const rows = [
-    {
-      no: 1,
-      customer: "Bp.Udin /RT",
-      barang: "celana panjang dws",
-      qty: "100 Lsn",
-      kode: "J.390",
-      cucian: "bio spry bagi 4",
-      status: "Belum diproses"
-    },
-    {
-      no: 2,
-      customer: "Balcano",
-      barang: "celana panjang dws",
-      qty: "40 Lsn",
-      kode: "po 25",
-      cucian: "bio spry rkl",
-      status: "Belum diproses"
-    },
-    {
-      no: 3,
-      customer: "Calbin /Tajudin",
-      barang: "celana pendek dws",
-      qty: "673 Pcs",
-      kode: "po 77",
-      cucian: "celana pendek dws",
-      status: "Belum diproses"
-    },
-    {
-      no: 4,
-      customer: "Tk.Baru",
-      barang: "celana panjang katun dws",
-      qty: "45 Lsn 5 Pcs",
-      kode: "-",
-      cucian: "celana panjang katun dws",
-      status: "Sedang diproses"
-    },
-    {
-      no: 5,
-      customer: "Jcc /FF",
-      barang: "celana panjang katun dws",
-      qty: "900 Psc",
-      kode: "po 298",
-      cucian: "celana panjang katun dws",
-      status: "Selesai"
-    }
-  ]
+  const [rows, setRows] = useState<any[]>([])
+  // 2. Tambahkan State untuk Modal
+  const [isModalOpen, setIsModalOpen] = useState(false)
+
+  useEffect(() => {
+    const fetchStatusBarang = async () => {
+      try {
+        const response = await fetch("http://localhost:8080/api/v1/status-barang", {
+          headers: {
+            "Content-Type": "application/json",
+          }
+        });
+        const result = await response.json();
+
+        if (response.ok && result.data) {
+          const formattedData = result.data.map((item: any, index: number) => ({
+            no: index + 1, // Nomor urut otomatis
+            customer: item.customer_name || "-", 
+            barang: item.jenis_barang || item.desc || "-", 
+            qty: item.qty || "-",
+            kode: item.code || "-",
+            cucian: item.jenis_cucian || "-", 
+            status: item.status || "Belum diproses"
+          }));
+          
+          setRows(formattedData);
+        }
+      } catch (error) {
+        console.error("Gagal mengambil data status barang:", error);
+      }
+    };
+
+    fetchStatusBarang();
+  }, []);
 
   const getStatusStyle = (status: string) => {
     switch (status) {
@@ -96,7 +86,11 @@ export default function StatusBarangAdmin() {
               />
             </div>
 
-            <button className="h-[46px] bg-[#2F56A6] hover:bg-[#203c75] text-white px-5 rounded-[12px] font-bold text-[14px] flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 whitespace-nowrap">
+            {/* 3. Panggil fungsi setIsModalOpen saat diklik */}
+            <button 
+              onClick={() => setIsModalOpen(true)}
+              className="h-[46px] bg-[#2F56A6] hover:bg-[#203c75] text-white px-5 rounded-[12px] font-bold text-[14px] flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 whitespace-nowrap"
+            >
               <Plus size={18} strokeWidth={2.5} />
               Tambah Barang
             </button>
@@ -137,25 +131,33 @@ export default function StatusBarangAdmin() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((row, i) => {
-                    const statusStyle = getStatusStyle(row.status)
-                    return (
-                      <tr key={i} className="border-b border-gray-50 hover:bg-[#F8FAFC] transition-colors">
-                        <td className="p-4 text-[14px] font-bold text-[#1A1A1A] text-center border-r border-gray-100">{row.no}</td>
-                        <td className="p-4 text-[14px] font-bold text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.customer}</td>
-                        <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.barang}</td>
-                        <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.qty}</td>
-                        <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.kode}</td>
-                        <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.cucian}</td>
-                        <td className="p-4 whitespace-nowrap text-center">
-                          <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full ${statusStyle.bg}`}>
-                            <div className={`w-1.5 h-1.5 rounded-full ${statusStyle.dot}`} />
-                            <span className={`font-bold text-[11px] ${statusStyle.text}`}>{row.status}</span>
-                          </div>
-                        </td>
-                      </tr>
-                    )
-                  })}
+                  {rows.length > 0 ? (
+                    rows.map((row, i) => {
+                      const statusStyle = getStatusStyle(row.status)
+                      return (
+                        <tr key={i} className="border-b border-gray-50 hover:bg-[#F8FAFC] transition-colors">
+                          <td className="p-4 text-[14px] font-bold text-[#1A1A1A] text-center border-r border-gray-100">{row.no}</td>
+                          <td className="p-4 text-[14px] font-bold text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.customer}</td>
+                          <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.barang}</td>
+                          <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.qty}</td>
+                          <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.kode}</td>
+                          <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.cucian}</td>
+                          <td className="p-4 whitespace-nowrap text-center">
+                            <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full ${statusStyle.bg}`}>
+                              <div className={`w-1.5 h-1.5 rounded-full ${statusStyle.dot}`} />
+                              <span className={`font-bold text-[11px] ${statusStyle.text}`}>{row.status}</span>
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    })
+                  ) : (
+                    <tr>
+                      <td colSpan={7} className="p-8 text-center text-gray-500 text-[14px]">
+                        Belum ada data status barang.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -171,6 +173,13 @@ export default function StatusBarangAdmin() {
 
         </div>
       </div>
+
+      {/* 4. Sisipkan Komponen Modalnya di sini */}
+      <ModalTambahBarang 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)} 
+      />
+
     </div>
   )
 }

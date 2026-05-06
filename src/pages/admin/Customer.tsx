@@ -1,5 +1,7 @@
+import { useState } from "react"
 import { User, ChevronDown, Search, Plus, Briefcase, Users } from "lucide-react"
 import { AdminNav } from "@/components/AdminNav"
+import { ModalCustomer } from "@/components/modals/admin/ModalCustomer"
 
 export default function CustomerAdmin() {
   const customers = Array(9).fill({
@@ -7,6 +9,8 @@ export default function CustomerAdmin() {
     role: "Admin",
     job: "PR, Administrative",
   })
+
+  const [isModalOpen, setIsModalOpen] = useState(false)
 
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
@@ -36,7 +40,10 @@ export default function CustomerAdmin() {
               </h1>
             </div>
 
-            <button className="bg-gradient-to-r from-[#4F7CF3] to-[#3A66E0] text-white px-6 py-3 rounded-xl flex items-center gap-2 font-medium shadow-sm">
+            <button 
+              onClick={() => setIsModalOpen(true)}
+              className="bg-gradient-to-r from-[#4F7CF3] to-[#3A66E0] hover:opacity-90 transition-opacity text-white px-6 py-3 rounded-xl flex items-center gap-2 font-medium shadow-sm"
+            >
               <Plus size={18} />
               Tambah Customer
             </button>
@@ -59,7 +66,7 @@ export default function CustomerAdmin() {
             {customers.map((item, index) => (
               <div
                 key={index}
-                className="bg-white border border-gray-200 rounded-2xl p-5 flex flex-col gap-4"
+                className="bg-white border border-gray-200 rounded-2xl p-5 flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow"
               >
                 <div className="flex items-center gap-4">
                   <div className="w-[60px] h-[60px] bg-gray-300 rounded-full" />
@@ -87,6 +94,13 @@ export default function CustomerAdmin() {
 
         </div>
       </div>
+
+      {/* 4. Sisipkan Komponen Modalnya di paling bawah */}
+      <ModalCustomer 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)} 
+      />
+
     </div>
   )
 }

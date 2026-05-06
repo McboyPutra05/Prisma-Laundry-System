@@ -6,8 +6,17 @@ import { useState, useEffect } from "react"
 
 export default function HomeCustomer() {
   const [items, setItems] = useState<any[]>([]);
+  const [namaCustomer, setNamaCustomer] = useState<string>("Loading..."); // State untuk nama user
 
   useEffect(() => {
+    // Ambil nama dari localStorage saat komponen dimuat
+    const savedName = localStorage.getItem("userName");
+    if (savedName) {
+      setNamaCustomer(savedName);
+    } else {
+      setNamaCustomer("Customer"); // Fallback jika nama tidak ditemukan
+    }
+
     const fetchBarangMasuk = async () => {
       try {
         const response = await fetch("http://localhost:8080/api/v1/status-barang");
@@ -23,7 +32,7 @@ export default function HomeCustomer() {
             });
 
             return {
-              name: item.desc || "Cucian",
+              name: item.jenis_barang || "Cucian",
               qty: item.qty,
               date: formattedDate,
               customer: item.customer_name,
@@ -58,7 +67,8 @@ export default function HomeCustomer() {
               <User size={20} />
             </div>
             <div className="text-white">
-              <p className="font-bold text-[15px] leading-tight tracking-wide">Bp. Udin</p>
+              {/* NAMA DINAMIS DITAMPILKAN DI SINI */}
+              <p className="font-bold text-[15px] leading-tight tracking-wide">{namaCustomer}</p>
               <p className="text-[12px] opacity-80 mt-0.5">Selamat Datang</p>
             </div>
           </div>

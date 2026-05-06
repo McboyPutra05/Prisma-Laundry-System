@@ -1,49 +1,44 @@
 import { User, Users, Receipt, Wallet, ClipboardList, ChevronDown } from "lucide-react"
 import { AdminNav } from "@/components/AdminNav"
+import { useState, useEffect } from "react"
 
 export default function AdminDashboard() {
-  const rows = [
-    {
-      customer: "Bp.Udin /RT",
-      barang: "celana panjang dws",
-      qty: "100 Lsn",
-      kode: "J.390",
-      cucian: "celana panjang dws",
-      status: "Belum diproses"
-    },
-    {
-      customer: "Balcano",
-      barang: "celana panjang dws",
-      qty: "40 Lsn",
-      kode: "po 25",
-      cucian: "celana panjang dws",
-      status: "Belum diproses"
-    },
-    {
-      customer: "Calbin /Tajudin",
-      barang: "celana pendek dws",
-      qty: "673 Pcs",
-      kode: "po 77",
-      cucian: "celana pendek dws",
-      status: "Belum diproses"
-    },
-    {
-      customer: "Tk.Baru",
-      barang: "celana panjang katun dws",
-      qty: "45 Lsn 5 Pcs",
-      kode: "-",
-      cucian: "celana panjang katun dws",
-      status: "Sedang diproses"
-    },
-    {
-      customer: "Jcc /FF",
-      barang: "celana panjang katun dws",
-      qty: "900 Psc",
-      kode: "po 298",
-      cucian: "celana panjang katun dws",
-      status: "Selesai"
-    }
-  ]
+  // 1. State untuk menampung data dari API
+  const [rows, setRows] = useState<any[]>([])
+
+  // 2. Mengambil data dari backend saat halaman dimuat
+  useEffect(() => {
+    const fetchAdminData = async () => {
+      try {
+        const response = await fetch("http://localhost:8080/api/v1/status-barang", {
+          headers: {
+            "Content-Type": "application/json",
+            // Tambahkan Authorization jika endpoint admin kamu diproteksi middleware
+            // "Authorization": `Bearer ${localStorage.getItem("token")}`
+          }
+        });
+        const result = await response.json();
+
+        if (response.ok && result.data) {
+          // 3. Menyesuaikan format JSON dari Golang agar pas dengan tabel React
+          const formattedData = result.data.map((item: any) => ({
+            customer: item.customer_name || "-", 
+            barang: item.desc || "-",           
+            qty: item.qty || "-",
+            kode: item.code || "-",
+            cucian: item.jenis_cucian || "-",   
+            status: item.status || "Belum diproses"
+          }));
+          
+          setRows(formattedData);
+        }
+      } catch (error) {
+        console.error("Gagal mengambil data admin:", error);
+      }
+    };
+
+    fetchAdminData();
+  }, []);
 
   const getStatusStyle = (status: string) => {
     switch (status) {
@@ -135,24 +130,32 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((row, i) => {
-                    const statusStyle = getStatusStyle(row.status)
-                    return (
-                      <tr key={i} className="border-b border-gray-50 hover:bg-[#F8FAFC] transition-colors">
-                        <td className="p-4 text-[14px] font-bold text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.customer}</td>
-                        <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.barang}</td>
-                        <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.qty}</td>
-                        <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.kode}</td>
-                        <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.cucian}</td>
-                        <td className="p-4 whitespace-nowrap text-center">
-                          <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full ${statusStyle.bg}`}>
-                            <div className={`w-1.5 h-1.5 rounded-full ${statusStyle.dot}`} />
-                            <span className={`font-bold text-[11px] ${statusStyle.text}`}>{row.status}</span>
-                          </div>
-                        </td>
-                      </tr>
-                    )
-                  })}
+                  {rows.length > 0 ? (
+                    rows.map((row, i) => {
+                      const statusStyle = getStatusStyle(row.status)
+                      return (
+                        <tr key={i} className="border-b border-gray-50 hover:bg-[#F8FAFC] transition-colors">
+                          <td className="p-4 text-[14px] font-bold text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.customer}</td>
+                          <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.barang}</td>
+                          <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.qty}</td>
+                          <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.kode}</td>
+                          <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.cucian}</td>
+                          <td className="p-4 whitespace-nowrap text-center">
+                            <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full ${statusStyle.bg}`}>
+                              <div className={`w-1.5 h-1.5 rounded-full ${statusStyle.dot}`} />
+                              <span className={`font-bold text-[11px] ${statusStyle.text}`}>{row.status}</span>
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    })
+                  ) : (
+                    <tr>
+                      <td colSpan={6} className="p-8 text-center text-gray-500 text-[14px]">
+                        Belum ada data barang masuk.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
