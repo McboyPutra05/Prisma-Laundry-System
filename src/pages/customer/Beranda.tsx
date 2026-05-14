@@ -6,7 +6,7 @@ import { useState, useEffect } from "react"
 
 export default function HomeCustomer() {
   const [items, setItems] = useState<any[]>([]);
-  const [namaCustomer, setNamaCustomer] = useState<string>("Loading..."); // State untuk nama user
+  const [namaCustomer, setNamaCustomer] = useState<string>("Loading..."); 
 
   useEffect(() => {
     // Ambil nama dari localStorage saat komponen dimuat
@@ -14,7 +14,7 @@ export default function HomeCustomer() {
     if (savedName) {
       setNamaCustomer(savedName);
     } else {
-      setNamaCustomer("Customer"); // Fallback jika nama tidak ditemukan
+      setNamaCustomer("Customer"); 
     }
 
     const fetchBarangMasuk = async () => {
@@ -31,12 +31,27 @@ export default function HomeCustomer() {
               year: 'numeric'
             });
 
+            // 🔥 PARSING KETERANGAN DARI JSON STRING DATABASE 🔥
+            let parsedKeterangan = [];
+            if (item.keterangan) {
+              try {
+                parsedKeterangan = JSON.parse(item.keterangan);
+              } catch (e) {
+                console.error("Gagal parsing keterangan JSON", e);
+              }
+            }
+
+            // Perbaikan tampilan nama status
+            let uiStatus = item.status === "Diproses" ? "Sedang diproses" : item.status;
+
             return {
-              name: item.jenis_barang || "Cucian",
+              name: item.jenis_barang || item.desc || "Cucian",
               qty: item.qty,
               date: formattedDate,
               customer: item.customer_name,
               code: item.code,
+              status: uiStatus || "Belum diproses",
+              keteranganList: parsedKeterangan // Data keterangan disisipkan ke sini
             };
           });
           
@@ -51,6 +66,16 @@ export default function HomeCustomer() {
   }, []);
 
   const bgBlue = "#2F56A6"
+
+  // 🔥 Fungsi untuk warna badge status dinamis 🔥
+  const getStatusStyle = (status: string) => {
+    switch (status) {
+      case "Belum diproses": return { bg: "bg-[#EAEAEA]", dot: "bg-[#777777]", text: "text-[#666666]" }
+      case "Sedang diproses": return { bg: "bg-[#FEF3C7]", dot: "bg-[#F59E0B]", text: "text-[#D97706]" } 
+      case "Selesai": return { bg: "bg-[#D1FAE5]", dot: "bg-[#10B981]", text: "text-[#059669]" }
+      default: return { bg: "bg-[#EAEAEA]", dot: "bg-[#777777]", text: "text-[#666666]" }
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
@@ -67,7 +92,6 @@ export default function HomeCustomer() {
               <User size={20} />
             </div>
             <div className="text-white">
-              {/* NAMA DINAMIS DITAMPILKAN DI SINI */}
               <p className="font-bold text-[15px] leading-tight tracking-wide">{namaCustomer}</p>
               <p className="text-[12px] opacity-80 mt-0.5">Selamat Datang</p>
             </div>
@@ -110,63 +134,82 @@ export default function HomeCustomer() {
           </div>
 
           <div className="flex flex-col gap-4">
-            {items.map((item, index) => (
-              <div 
-                key={index} 
-                className="bg-white rounded-[24px] p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.03)] border border-gray-50 relative overflow-hidden"
-              >
-                <div className="absolute top-0 left-0 w-[55%] h-[85px] bg-gradient-to-r from-[#E6EEFD] to-transparent rounded-br-[60px] z-0" />
+            {items.map((item, index) => {
+              const statusStyle = getStatusStyle(item.status);
+              const validKeterangan = item.keteranganList?.filter((k: any) => k.qty || k.type) || [];
 
-                <div className="relative z-10">
-                  <div className="flex justify-between items-start">
-                    
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 text-4xl drop-shadow-sm flex-shrink-0">
-                        📦
+              return (
+                <div 
+                  key={index} 
+                  className="bg-white rounded-[24px] p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.03)] border border-gray-50 relative overflow-hidden"
+                >
+                  <div className="absolute top-0 left-0 w-[55%] h-[85px] bg-gradient-to-r from-[#E6EEFD] to-transparent rounded-br-[60px] z-0" />
+
+                  <div className="relative z-10">
+                    <div className="flex justify-between items-start">
+                      
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 text-4xl drop-shadow-sm flex-shrink-0">
+                          📦
+                        </div>
+                        <div className="flex flex-col mt-1">
+                          <span className="text-[#1A1A1A] font-bold text-[16px] leading-tight mb-1">{item.name}</span>
+                          <span className="text-[#1A1A1A] font-bold text-[13px]">{item.qty}</span>
+                        </div>
                       </div>
-                      <div className="flex flex-col mt-1">
-                        <span className="text-[#1A1A1A] font-bold text-[16px] leading-tight mb-1">{item.name}</span>
-                        <span className="text-[#1A1A1A] font-bold text-[13px]">{item.qty}</span>
+
+                      <div className="flex flex-col items-end gap-2 mt-1">
+                        <div className="flex items-center gap-1.5 text-[#1A1A1A] font-bold text-[12px]">
+                          <Clock size={13} strokeWidth={2.5} />
+                          {item.date}
+                        </div>
+                        {/* Status sudah dibuat dinamis */}
+                        <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full ${statusStyle.bg}`}>
+                          <div className={`w-1.5 h-1.5 rounded-full ${statusStyle.dot}`} />
+                          <span className={`font-semibold text-[11px] ${statusStyle.text}`}>{item.status}</span>
+                        </div>
                       </div>
+
                     </div>
 
-                    <div className="flex flex-col items-end gap-2 mt-1">
-                      <div className="flex items-center gap-1.5 text-[#1A1A1A] font-bold text-[12px]">
-                        <Clock size={13} strokeWidth={2.5} />
-                        {item.date}
+                    <div className="grid grid-cols-3 mt-6 gap-2">
+                      
+                      <div className="flex flex-col gap-1.5">
+                        <span className="text-[#1A1A1A] font-bold text-[14px]">Customer</span>
+                        <div className="flex items-center gap-1.5 text-[#2F56A6]">
+                          <User size={15} strokeWidth={2.5} className="flex-shrink-0" />
+                          <span className="text-[13px] font-medium truncate">{item.customer}</span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1.5 bg-[#EAEAEA] px-3 py-1 rounded-full">
-                        <div className="w-1.5 h-1.5 rounded-full bg-[#777777]" />
-                        <span className="text-[#666666] font-semibold text-[11px]">Belum diproses</span>
+
+                      <div className="flex flex-col gap-1.5 pl-2">
+                        <span className="text-[#1A1A1A] font-bold text-[14px]">Kode/PO</span>
+                        <span className="text-[#2F56A6] text-[13px] font-medium pl-0.5">{item.code}</span>
                       </div>
-                    </div>
 
-                  </div>
+                      <div className="flex flex-col gap-1.5">
+                        <span className="text-[#1A1A1A] font-bold text-[14px]">Keterangan</span>
+                        
+                        {/* 🔥 MAPPING KETERANGAN DITAMPILKAN DI SINI 🔥 */}
+                        <div className="flex flex-col gap-0.5 pl-0.5">
+                          {validKeterangan.length > 0 ? (
+                            validKeterangan.map((ket: any, i: number) => (
+                              <span key={i} className="text-[#2F56A6] text-[13px] font-bold">
+                                {ket.qty} {ket.type}
+                              </span>
+                            ))
+                          ) : (
+                            <span className="text-[#2F56A6] text-[13px] font-bold">-</span>
+                          )}
+                        </div>
 
-                  <div className="grid grid-cols-3 mt-6 gap-2">
-                    
-                    <div className="flex flex-col gap-1.5">
-                      <span className="text-[#1A1A1A] font-bold text-[14px]">Customer</span>
-                      <div className="flex items-center gap-1.5 text-[#2F56A6]">
-                        <User size={15} strokeWidth={2.5} className="flex-shrink-0" />
-                        <span className="text-[13px] font-medium truncate">{item.customer}</span>
                       </div>
-                    </div>
 
-                    <div className="flex flex-col gap-1.5 pl-2">
-                      <span className="text-[#1A1A1A] font-bold text-[14px]">Kode/PO</span>
-                      <span className="text-[#2F56A6] text-[13px] font-medium pl-0.5">{item.code}</span>
                     </div>
-
-                    <div className="flex flex-col gap-1.5">
-                      <span className="text-[#1A1A1A] font-bold text-[14px]">Keterangan</span>
-                      <span className="text-[#2F56A6] text-[13px] font-medium pl-0.5">-</span>
-                    </div>
-
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

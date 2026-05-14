@@ -6,37 +6,37 @@ import { ModalTambahBarang } from "@/components/modals/admin/ModalTambahBarang"
 
 export default function StatusBarangAdmin() {
   const [rows, setRows] = useState<any[]>([])
-  // 2. Tambahkan State untuk Modal
   const [isModalOpen, setIsModalOpen] = useState(false)
 
-  useEffect(() => {
-    const fetchStatusBarang = async () => {
-      try {
-        const response = await fetch("http://localhost:8080/api/v1/status-barang", {
-          headers: {
-            "Content-Type": "application/json",
-          }
-        });
-        const result = await response.json();
-
-        if (response.ok && result.data) {
-          const formattedData = result.data.map((item: any, index: number) => ({
-            no: index + 1, // Nomor urut otomatis
-            customer: item.customer_name || "-", 
-            barang: item.jenis_barang || item.desc || "-", 
-            qty: item.qty || "-",
-            kode: item.code || "-",
-            cucian: item.jenis_cucian || "-", 
-            status: item.status || "Belum diproses"
-          }));
-          
-          setRows(formattedData);
+  const fetchStatusBarang = async () => {
+    try {
+      const response = await fetch("http://localhost:8080/api/v1/status-barang", {
+        headers: {
+          "Content-Type": "application/json",
         }
-      } catch (error) {
-        console.error("Gagal mengambil data status barang:", error);
-      }
-    };
+      });
+      const result = await response.json();
 
+      if (response.ok && result.data) {
+        const formattedData = result.data.map((item: any, index: number) => ({
+          no: index + 1,
+          customer: item.customer_name || "-", 
+          barang: item.jenis_barang || item.desc || "-", 
+          qty: item.qty || "-",
+          kode: item.code || "-",
+          cucian: item.jenis_cucian || "-", 
+          status: item.status || "Belum diproses"
+        }));
+        
+        setRows(formattedData);
+      }
+    } catch (error) {
+      console.error("Gagal mengambil data status barang:", error);
+    }
+  };
+
+  // 2. Panggil saat halaman pertama kali diload
+  useEffect(() => {
     fetchStatusBarang();
   }, []);
 
@@ -178,6 +178,7 @@ export default function StatusBarangAdmin() {
       <ModalTambahBarang 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
+        onSuccess={fetchStatusBarang}
       />
 
     </div>

@@ -2,33 +2,79 @@ import { useState, useEffect } from "react"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Edit } from "lucide-react"
 
+// Tambahkan prop onSuccess
 interface ModalTambahBarangProps {
   isOpen: boolean
   onClose: () => void
+  onSuccess: () => void 
 }
 
-export function ModalTambahBarang({ isOpen, onClose }: ModalTambahBarangProps) {
+export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBarangProps) {
   const [customer, setCustomer] = useState("")
+  const [tukangJahit, setTukangJahit] = useState("") // 🔥 State Baru: Tukang Jahit
   const [barang, setBarang] = useState("")
   const [qty, setQty] = useState("")
   const [kode, setKode] = useState("")
   const [jenisCucian, setJenisCucian] = useState("")
 
+  const [customerList, setCustomerList] = useState<any[]>([])
+
   // Reset form tiap kali modal dibuka
   useEffect(() => {
     if (isOpen) {
       setCustomer("")
+      setTukangJahit("") // 🔥 Reset Tukang Jahit
       setBarang("")
       setQty("")
       setKode("")
       setJenisCucian("")
+
+      const fetchCustomers = async () => {
+        try {
+          const response = await fetch("http://localhost:8080/api/v1/customers")
+          const result = await response.json()
+          
+          if (response.ok && result.data) {
+            setCustomerList(result.data)
+          }
+        } catch (error) {
+          console.error("Gagal mengambil data customer:", error)
+        }
+      }
+
+      fetchCustomers()
     }
   }, [isOpen])
 
-  const handleSubmit = () => {
-    // Nantinya data ini yang dikirim ke API Golang (CreateBarangMasuk)
-    console.log("Data Barang Siap Kirim:", { customer, barang, qty, kode, jenisCucian })
-    onClose()
+  // 🔥 FUNGSI HIT API BACKEND 🔥
+  const handleSubmit = async () => {
+    try {
+      const payload = {
+        customer_name: customer,
+        tukang_jahit: tukangJahit, // 🔥 Tambahkan key ini untuk dikirim ke backend
+        jenis_barang: barang,
+        qty: qty,
+        code: kode,
+        jenis_cucian: jenisCucian
+      }
+
+      const response = await fetch("http://localhost:8080/api/v1/status-barang", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload)
+      })
+
+      if (response.ok) {
+        onSuccess() 
+        onClose()   
+      } else {
+        console.error("Gagal menambahkan data barang")
+      }
+    } catch (error) {
+      console.error("Terjadi kesalahan:", error)
+    }
   }
 
   return (
@@ -46,19 +92,34 @@ export function ModalTambahBarang({ isOpen, onClose }: ModalTambahBarangProps) {
         {/* FORM FIELDS */}
         <div className="flex flex-col gap-4 mt-2">
           
-          {/* Field Nama Customer */}
           <div className="flex flex-col gap-1.5">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Nama customer</label>
-            <input 
-              type="text" 
-              placeholder="cth: Udin /waong"
+            <select 
               value={customer}
               onChange={(e) => setCustomer(e.target.value)}
+              className="h-[48px] px-4 rounded-[14px] bg-white border border-gray-300 text-[#1A1A1A] font-medium outline-none focus-visible:ring-1 focus-visible:ring-[#2F56A6] focus-visible:border-[#2F56A6] shadow-sm transition-all appearance-none cursor-pointer"
+            >
+              <option value="" disabled>-- Pilih Customer --</option>
+              {customerList.map((c: any, index: number) => (
+                <option key={c.id || index} value={c.name || c.customer_name}>
+                  {c.name || c.customer_name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* 🔥 FIELD BARU: TUKANG JAHIT 🔥 */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Tukang Jahit</label>
+            <input 
+              type="text" 
+              placeholder="cth: Pak Kumis"
+              value={tukangJahit}
+              onChange={(e) => setTukangJahit(e.target.value)}
               className="h-[48px] px-4 rounded-[14px] bg-white border border-gray-300 text-[#1A1A1A] font-medium outline-none focus-visible:ring-1 focus-visible:ring-[#2F56A6] focus-visible:border-[#2F56A6] shadow-sm transition-all"
             />
           </div>
 
-          {/* Field Barang */}
           <div className="flex flex-col gap-1.5">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Barang</label>
             <input 
@@ -70,7 +131,6 @@ export function ModalTambahBarang({ isOpen, onClose }: ModalTambahBarangProps) {
             />
           </div>
 
-          {/* Field Banyak PO & Kode (Bersebelahan) */}
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Banyak PO</label>
@@ -94,7 +154,6 @@ export function ModalTambahBarang({ isOpen, onClose }: ModalTambahBarangProps) {
             </div>
           </div>
 
-          {/* Field Jenis Cucian */}
           <div className="flex flex-col gap-1.5">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Jenis Cucian</label>
             <input 

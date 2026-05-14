@@ -3,41 +3,76 @@ import { AdminNav } from "@/components/AdminNav"
 import { useState, useEffect } from "react"
 
 export default function AdminDashboard() {
-  // 1. State untuk menampung data dari API
+  // 1. State untuk menampung data TABEL dari API
   const [rows, setRows] = useState<any[]>([])
 
-  // 2. Mengambil data dari backend saat halaman dimuat
+  // 2. State untuk menampung data CARD SUMMARY dari API
+  const [summary, setSummary] = useState({
+    totalCustomer: 0,
+    jumlahPO: 0,
+    totalTagihan: 0,
+    pengeluaran: 0,
+    // Data persentase perbandingan dengan bulan lalu
+    percentCustomer: "+0 %",
+    percentPO: "+0 %",
+    percentTagihan: "+0 %",
+    percentPengeluaran: "+0 %"
+  })
+
+  // 3. Mengambil data dari backend saat halaman dimuat
   useEffect(() => {
-    const fetchAdminData = async () => {
+    // Fetch Data Tabel Status Barang
+    const fetchTableData = async () => {
       try {
         const response = await fetch("http://localhost:8080/api/v1/status-barang", {
-          headers: {
-            "Content-Type": "application/json",
-            // Tambahkan Authorization jika endpoint admin kamu diproteksi middleware
-            // "Authorization": `Bearer ${localStorage.getItem("token")}`
-          }
+          headers: { "Content-Type": "application/json" }
         });
         const result = await response.json();
 
         if (response.ok && result.data) {
-          // 3. Menyesuaikan format JSON dari Golang agar pas dengan tabel React
           const formattedData = result.data.map((item: any) => ({
             customer: item.customer_name || "-", 
-            barang: item.desc || "-",           
+            barang: item.desc || item.jenis_barang || "-",          
             qty: item.qty || "-",
             kode: item.code || "-",
             cucian: item.jenis_cucian || "-",   
             status: item.status || "Belum diproses"
           }));
-          
           setRows(formattedData);
         }
       } catch (error) {
-        console.error("Gagal mengambil data admin:", error);
+        console.error("Gagal mengambil data tabel admin:", error);
       }
     };
 
-    fetchAdminData();
+    // Fetch Data Summary untuk 4 Card di atas
+    const fetchSummaryData = async () => {
+      try {
+        // Asumsi kita akan membuat endpoint baru di Golang khusus untuk dashboard
+        const response = await fetch("http://localhost:8080/api/v1/dashboard/summary", {
+          headers: { "Content-Type": "application/json" }
+        });
+        const result = await response.json();
+
+        if (response.ok && result.data) {
+          setSummary({
+            totalCustomer: result.data.total_customer || 0,
+            jumlahPO: result.data.jumlah_po || 0,
+            totalTagihan: result.data.total_tagihan || 0,
+            pengeluaran: result.data.pengeluaran || 0,
+            percentCustomer: result.data.percent_customer || "+0 %",
+            percentPO: result.data.percent_po || "+0 %",
+            percentTagihan: result.data.percent_tagihan || "+0 %",
+            percentPengeluaran: result.data.percent_pengeluaran || "+0 %"
+          });
+        }
+      } catch (error) {
+        console.error("Gagal mengambil data summary dashboard:", error);
+      }
+    };
+
+    fetchTableData();
+    fetchSummaryData(); // Panggil fungsi fetch summary
   }, []);
 
   const getStatusStyle = (status: string) => {
@@ -51,6 +86,15 @@ export default function AdminDashboard() {
     }
   }
 
+  // Helper untuk format Rupiah
+  const formatRupiah = (angka: number) => {
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      minimumFractionDigits: 0
+    }).format(angka);
+  }
+
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
       <AdminNav />
@@ -58,21 +102,16 @@ export default function AdminDashboard() {
       <div className="flex-1 flex flex-col md:ml-[260px] w-full relative">
         <header className="hidden md:flex h-20 bg-white border-b border-gray-200 items-center justify-end px-8 sticky top-0 z-30">
           <div className="flex items-center gap-4 cursor-pointer hover:bg-gray-50 py-2 px-3 rounded-xl transition-colors">
-            
             <div className="flex flex-col text-right">
               <p className="font-extrabold text-[15px] text-[#1A1A1A] leading-tight">Admin PL</p>
-              <p className="text-[12px] font-medium text-gray-500 mt-0.5 tracking-wide">fahmiprismaputradani@gmail.com</p>
             </div>
-            
             <div className="flex items-center gap-2">
               <div className="w-11 h-11 rounded-full border-[2.5px] border-[#1A1A1A] flex items-center justify-center bg-transparent">
                 <User size={22} className="text-[#1A1A1A]" strokeWidth={2.5} />
               </div>
               <ChevronDown size={16} className="text-gray-400" strokeWidth={3} />
             </div>
-
           </div>
-
         </header>
 
         <div className="px-6 pt-24 md:pt-8 md:px-8 max-w-7xl mx-auto w-full pb-10">
@@ -85,33 +124,33 @@ export default function AdminDashboard() {
             <DashboardCard
               title="Total Customer"
               icon={<Users size={20} />}
-              value="12"
+              value={summary.totalCustomer.toString()}
               unit="Customer"
-              percent="+0 %"
+              percent={summary.percentCustomer}
               color="bg-[#1A73E8]"
             />
             <DashboardCard
               title="Jumlah PO"
               icon={<ClipboardList size={20} />}
-              value="58"
+              value={summary.jumlahPO.toString()}
               unit="po diproses"
-              percent="+10 %"
+              percent={summary.percentPO}
               color="bg-[#2E8B57]"
             />
             <DashboardCard
               title="Total Tagihan"
               icon={<Receipt size={20} />}
-              value="Rp 500.000.000"
+              value={formatRupiah(summary.totalTagihan)}
               unit=""
-              percent="+10 %"
+              percent={summary.percentTagihan}
               color="bg-[#9C7539]"
             />
             <DashboardCard
               title="Pengeluaran"
               icon={<Wallet size={20} />}
-              value="Rp 6.000.000"
+              value={formatRupiah(summary.pengeluaran)}
               unit=""
-              percent="+10 %"
+              percent={summary.percentPengeluaran}
               color="bg-[#B22222]"
             />
           </div>
@@ -196,7 +235,7 @@ function DashboardCard({
         </div>
         
         <div className="flex flex-col items-end text-[11px] opacity-90 font-medium">
-          <span>{percent}</span>
+          <span className="font-bold">{percent}</span>
           <span>Last Month</span>
         </div>
       </div>

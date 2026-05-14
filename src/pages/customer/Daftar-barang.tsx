@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { Input } from "@/components/ui/input"
 import { Search, Clock, User, Plus, MoreVertical, ChevronRight } from "lucide-react"
 import { CustomerNav } from "@/components/CustomerNav"
@@ -7,53 +7,59 @@ import { ModalEditBarang } from "@/components/modals/customer/ModalEditBarang"
 export default function DaftarBarangCustomer() {
   const [allItems, setAllItems] = useState<any[]>([])
 
-  useEffect(() => {
-    const fetchDaftarBarang = async () => {
-      try {
-        const response = await fetch("http://localhost:8080/api/v1/status-barang");
-        const result = await response.json();
+  const fetchDaftarBarang = useCallback(async () => {
+    try {
+      const response = await fetch("http://localhost:8080/api/v1/status-barang");
+      const result = await response.json();
 
-        if (response.ok && result.data) {
-          const formattedData = result.data.map((item: any) => {
-            const dateObj = new Date(item.created_at);
-            const formattedDate = dateObj.toLocaleDateString('id-ID', {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric'
-            });
-
-            let uiStatus = item.status;
-            if (item.status === "Diproses") {
-              uiStatus = "Sedang diproses";
-            }
-
-            return {
-              id: item.id,
-              name: item.desc || "Cucian",
-              qty: item.qty,
-              date: formattedDate,
-              customer: item.customer_name,
-              code: item.code,
-              status: uiStatus
-            };
+      if (response.ok && result.data) {
+        const formattedData = result.data.map((item: any) => {
+          const dateObj = new Date(item.created_at);
+          const formattedDate = dateObj.toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
           });
-          
-          setAllItems(formattedData);
-        }
-      } catch (error) {
-        console.error("Gagal mengambil data daftar barang:", error);
-      }
-    };
 
-    fetchDaftarBarang();
+          let uiStatus = item.status === "Diproses" ? "Sedang diproses" : item.status;
+
+          let parsedKeterangan = [];
+          if (item.keterangan) {
+            try {
+              parsedKeterangan = JSON.parse(item.keterangan);
+            } catch (e) {
+              console.error("Gagal parsing keterangan JSON", e);
+            }
+          }
+
+          return {
+            id: item.id,
+            name: item.desc || item.jenis_barang || "Cucian",
+            qty: item.qty,
+            date: formattedDate,
+            customer: item.customer_name,
+            code: item.code,
+            status: uiStatus || "Belum diproses",
+            keteranganList: parsedKeterangan 
+          };
+        });
+        
+        setAllItems(formattedData);
+      }
+    } catch (error) {
+      console.error("Gagal mengambil data daftar barang:", error);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchDaftarBarang();
+  }, [fetchDaftarBarang]);
 
   const [activeFilter, setActiveFilter] = useState("Terbaru")
   const [searchQuery, setSearchQuery] = useState("")
 
-  // 2. Tambahkan State untuk mengontrol Modal
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [selectedItem, setSelectedItem] = useState(null)
+  const [selectedItem, setSelectedItem] = useState<any>(null)
 
   const filters = ["Terbaru", "Belum diproses", "Sedang diproses", "Selesai"]
 
@@ -70,14 +76,10 @@ export default function DaftarBarangCustomer() {
 
   const getStatusStyle = (status: string) => {
     switch (status) {
-      case "Belum diproses":
-        return { bg: "bg-[#EAEAEA]", dot: "bg-[#777777]", text: "text-[#666666]" }
-      case "Sedang diproses":
-        return { bg: "bg-[#FEF3C7]", dot: "bg-[#F59E0B]", text: "text-[#D97706]" } 
-      case "Selesai":
-        return { bg: "bg-[#D1FAE5]", dot: "bg-[#10B981]", text: "text-[#059669]" }
-      default:
-        return { bg: "bg-[#EAEAEA]", dot: "bg-[#777777]", text: "text-[#666666]" }
+      case "Belum diproses": return { bg: "bg-[#EAEAEA]", dot: "bg-[#777777]", text: "text-[#666666]" }
+      case "Sedang diproses": return { bg: "bg-[#FEF3C7]", dot: "bg-[#F59E0B]", text: "text-[#D97706]" } 
+      case "Selesai": return { bg: "bg-[#D1FAE5]", dot: "bg-[#10B981]", text: "text-[#059669]" }
+      default: return { bg: "bg-[#EAEAEA]", dot: "bg-[#777777]", text: "text-[#666666]" }
     }
   }
 
@@ -146,6 +148,7 @@ export default function DaftarBarangCustomer() {
             ) : (
               filteredItems.map((item, index) => {
                 const statusStyle = getStatusStyle(item.status) 
+                const validKeterangan = item.keteranganList?.filter((k: any) => k.qty || k.type) || [];
                 
                 return (
                   <div 
@@ -180,7 +183,8 @@ export default function DaftarBarangCustomer() {
 
                       </div>
 
-                      <div className="grid grid-cols-3 mt-6 gap-2 items-end">
+                      {/* 🔥 CLASS ITEMS-END DIHAPUS DAN DIGANTI ITEMS-START 🔥 */}
+                      <div className="grid grid-cols-3 mt-6 gap-2 items-start">
                         <div className="flex flex-col gap-1.5">
                           <span className="text-[#1A1A1A] font-bold text-[14px]">Customer</span>
                           <div className="flex items-center gap-1.5 text-[#2F56A6]">
@@ -194,12 +198,23 @@ export default function DaftarBarangCustomer() {
                           <span className="text-[#2F56A6] text-[13px] font-bold pl-0.5">{item.code}</span>
                         </div>
 
-                        <div className="flex justify-between items-end">
+                        <div className="flex justify-between items-end h-full">
                           <div className="flex flex-col gap-1.5">
                             <span className="text-[#1A1A1A] font-bold text-[14px]">Keterangan</span>
-                            <span className="text-[#2F56A6] text-[13px] font-bold pl-0.5">-</span>
+                            
+                            <div className="flex flex-col gap-0.5 pl-0.5">
+                              {validKeterangan.length > 0 ? (
+                                validKeterangan.map((ket: any, i: number) => (
+                                  <span key={i} className="text-[#2F56A6] text-[13px] font-bold">
+                                    {ket.qty} {ket.type}
+                                  </span>
+                                ))
+                              ) : (
+                                <span className="text-[#2F56A6] text-[13px] font-bold">-</span>
+                              )}
+                            </div>
                           </div>
-                          {/* 4. Panggil fungsi handleOpenModal saat icon Chevron di klik */}
+                          
                           <div 
                             onClick={() => handleOpenModal(item)}
                             className="w-7 h-7 bg-[#EFEFEF] hover:bg-[#E5E5E5] rounded-full flex items-center justify-center cursor-pointer transition-colors mb-0.5 active:scale-95"
@@ -225,6 +240,7 @@ export default function DaftarBarangCustomer() {
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
         itemData={selectedItem} 
+        onSuccess={fetchDaftarBarang}
       />
 
     </div>
