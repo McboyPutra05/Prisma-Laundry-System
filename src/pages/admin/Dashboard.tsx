@@ -6,73 +6,91 @@ export default function AdminDashboard() {
   // 1. State untuk menampung data TABEL dari API
   const [rows, setRows] = useState<any[]>([])
 
-  // 2. State untuk menampung data CARD SUMMARY dari API
+  // 2. State untuk menampung data CARD SUMMARY
   const [summary, setSummary] = useState({
     totalCustomer: 0,
     jumlahPO: 0,
     totalTagihan: 0,
     pengeluaran: 0,
-    // Data persentase perbandingan dengan bulan lalu
+    // Data persentase perbandingan dengan bulan lalu (Statik sementara)
     percentCustomer: "+0 %",
     percentPO: "+0 %",
     percentTagihan: "+0 %",
     percentPengeluaran: "+0 %"
   })
 
-  // 3. Mengambil data dari backend saat halaman dimuat
+  // 3. Mengambil data dari backend
   useEffect(() => {
-    // Fetch Data Tabel Status Barang
-    const fetchTableData = async () => {
+    // 🔥 Fungsi disatukan agar bisa dipanggil berulang (Auto-Refresh) 🔥
+    const fetchDashboardData = async () => {
       try {
-        const response = await fetch("http://localhost:8080/api/v1/status-barang", {
+        // --- A. Fetch Data Status Barang (Untuk Tabel & Summary PO) ---
+        const resBarang = await fetch("http://localhost:8080/api/v1/status-barang", {
           headers: { "Content-Type": "application/json" }
         });
-        const result = await response.json();
+        const jsonBarang = await resBarang.json();
 
-        if (response.ok && result.data) {
-          const formattedData = result.data.map((item: any) => ({
-            customer: item.customer_name || "-", 
-            barang: item.desc || item.jenis_barang || "-",          
-            qty: item.qty || "-",
-            kode: item.code || "-",
-            cucian: item.jenis_cucian || "-",   
-            status: item.status || "Belum diproses"
-          }));
-          setRows(formattedData);
-        }
-      } catch (error) {
-        console.error("Gagal mengambil data tabel admin:", error);
-      }
-    };
+        if (resBarang.ok && jsonBarang.data) {
+          const formattedData = jsonBarang.data.map((item: any) => {
+            // Parsing keterangan cucian jika bentuknya JSON string
+            let cucianText = item.jenis_cucian || "-";
+            if (item.keterangan) {
+              try {
+                const parsed = JSON.parse(item.keterangan);
+                if (parsed.length > 0) {
+                  cucianText = parsed.map((k: any) => `${k.qty} ${k.type}`).join(", ");
+                }
+              } catch (e) {
+                console.error("Gagal parse keterangan", e);
+              }
+            }
 
-    // Fetch Data Summary untuk 4 Card di atas
-    const fetchSummaryData = async () => {
-      try {
-        // Asumsi kita akan membuat endpoint baru di Golang khusus untuk dashboard
-        const response = await fetch("http://localhost:8080/api/v1/dashboard/summary", {
-          headers: { "Content-Type": "application/json" }
-        });
-        const result = await response.json();
+            let uiStatus = item.status === "Diproses" ? "Sedang diproses" : item.status;
 
-        if (response.ok && result.data) {
-          setSummary({
-            totalCustomer: result.data.total_customer || 0,
-            jumlahPO: result.data.jumlah_po || 0,
-            totalTagihan: result.data.total_tagihan || 0,
-            pengeluaran: result.data.pengeluaran || 0,
-            percentCustomer: result.data.percent_customer || "+0 %",
-            percentPO: result.data.percent_po || "+0 %",
-            percentTagihan: result.data.percent_tagihan || "+0 %",
-            percentPengeluaran: result.data.percent_pengeluaran || "+0 %"
+            return {
+              customer: item.customer_name || "-", 
+              barang: item.desc || item.jenis_barang || "-",         
+              qty: item.qty || "-",
+              kode: item.code || "-",
+              cucian: cucianText,   
+              status: uiStatus || "Belum diproses"
+            };
           });
+          setRows(formattedData);
+
+          // Update Angka Summary Jumlah PO berdasarkan total data di database
+          setSummary(prev => ({ ...prev, jumlahPO: jsonBarang.data.length }));
         }
+
+        // --- B. Fetch Data Customer (Untuk Summary Total Customer) ---
+        const resCust = await fetch("http://localhost:8080/api/v1/customers");
+        const jsonCust = await resCust.json();
+
+        if (resCust.ok && jsonCust.data) {
+          // Update Angka Summary Customer berdasarkan total user di database
+          setSummary(prev => ({ ...prev, totalCustomer: jsonCust.data.length }));
+        }
+
+        /* Catatan: Untuk Total Tagihan & Pengeluaran, nilainya dibiarkan default 0 dulu 
+          sampai API / tagihan / pengeluaran Golang-nya siap. 
+          Nantinya tinggal tambahkan "fetch" ke endpoint tersebut di sini.
+        */
+
       } catch (error) {
-        console.error("Gagal mengambil data summary dashboard:", error);
+        console.error("Gagal mengambil data dashboard admin:", error);
       }
     };
 
-    fetchTableData();
-    fetchSummaryData(); // Panggil fungsi fetch summary
+    // Panggil pertama kali saat halaman dimuat
+    fetchDashboardData();
+
+    // 🔥 FITUR AUTO-REFRESH: Tarik data terbaru dari DB setiap 10 detik 🔥
+    const intervalId = setInterval(() => {
+      fetchDashboardData();
+    }, 10000); 
+
+    // Bersihkan interval saat berpindah halaman agar tidak memory leak
+    return () => clearInterval(intervalId);
   }, []);
 
   const getStatusStyle = (status: string) => {
