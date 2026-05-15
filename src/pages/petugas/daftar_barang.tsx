@@ -1,73 +1,66 @@
-import { useState } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { Input } from "@/components/ui/input"
 import { Search, Clock, User, Plus, MoreVertical, ChevronRight } from "lucide-react"
 import { PetugasNav } from "@/components/PetugasNav"
 import { ModalDetailBarang } from "@/components/modals/petugas/ModalDetailBarang" 
 
-export default function DaftarBarangCustomer() {
-  const allItems = [
-    {
-      name: "Dream Story",
-      qty: "100 Lusin",
-      date: "17 Feb 2026",
-      customer: "Bp. Udin/Brekele",
-      code: "J 400",
-      status: "Belum diproses"
-    },
-    {
-      name: "Dream Story",
-      qty: "100 Lusin",
-      date: "17 Feb 2026",
-      customer: "Bp. Udin/Brekele",
-      code: "J 400",
-      status: "Belum diproses"
-    },
-    {
-      name: "Dream Story",
-      qty: "100 Lusin",
-      date: "17 Feb 2026",
-      customer: "Bp. Udin/Brekele",
-      code: "J 400",
-      status: "Belum diproses"
-    },
-    {
-      name: "Luxurius Denim",
-      qty: "50 Lusin",
-      date: "16 Feb 2026",
-      customer: "Bp. Udin/RT",
-      code: "J 385",
-      status: "Sedang diproses"
-    },
-    {
-      name: "Vintage Jeans",
-      qty: "75 Lusin",
-      date: "15 Feb 2026",
-      customer: "Bp. Udin/Brekele",
-      code: "J 370",
-      status: "Sedang diproses"
-    },
-    {
-      name: "Classic Blue",
-      qty: "120 Lusin",
-      date: "10 Feb 2026",
-      customer: "Bp. Udin/RT",
-      code: "J 350",
-      status: "Selesai"
-    },
-    {
-      name: "Black Denim",
-      qty: "80 Lusin",
-      date: "08 Feb 2026",
-      customer: "Bp. Udin/Brekele",
-      code: "J 340",
-      status: "Selesai"
-    },
-  ]
+export default function DaftarBarangPetugas() {
+  const [allItems, setAllItems] = useState<any[]>([])
+
+  // 🔥 Fetch Data dari API Golang agar sesuai dengan database asli 🔥
+  const fetchDaftarBarang = useCallback(async () => {
+    try {
+      const response = await fetch("http://localhost:8080/api/v1/status-barang");
+      const result = await response.json();
+
+      if (response.ok && result.data) {
+        const formattedData = result.data.map((item: any) => {
+          const dateObj = new Date(item.created_at);
+          const formattedDate = dateObj.toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+          });
+
+          let uiStatus = item.status === "Diproses" ? "Sedang diproses" : item.status;
+
+          // Parsing keterangan JSON
+          let parsedKeterangan = [];
+          if (item.keterangan) {
+            try {
+              parsedKeterangan = JSON.parse(item.keterangan);
+            } catch (e) {
+              console.error("Gagal parsing keterangan JSON", e);
+            }
+          }
+
+          return {
+            id: item.id,
+            name: item.desc || item.jenis_barang || "Cucian",
+            qty: item.qty,
+            date: formattedDate,
+            customer: item.customer_name,
+            code: item.code,
+            status: uiStatus || "Belum diproses",
+            keteranganList: parsedKeterangan
+          };
+        });
+        
+        setAllItems(formattedData);
+      }
+    } catch (error) {
+      console.error("Gagal mengambil data daftar barang:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchDaftarBarang();
+  }, [fetchDaftarBarang]);
 
   const [activeFilter, setActiveFilter] = useState("Terbaru")
   const [searchQuery, setSearchQuery] = useState("")
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [selectedItem, setSelectedItem] = useState(null)
+  const [selectedItem, setSelectedItem] = useState<any>(null)
 
   const filters = ["Terbaru", "Belum diproses", "Sedang diproses", "Selesai"]
 
@@ -84,14 +77,10 @@ export default function DaftarBarangCustomer() {
 
   const getStatusStyle = (status: string) => {
     switch (status) {
-      case "Belum diproses":
-        return { bg: "bg-[#EAEAEA]", dot: "bg-[#777777]", text: "text-[#666666]" }
-      case "Sedang diproses":
-        return { bg: "bg-[#FEF3C7]", dot: "bg-[#F59E0B]", text: "text-[#D97706]" } 
-      case "Selesai":
-        return { bg: "bg-[#D1FAE5]", dot: "bg-[#10B981]", text: "text-[#059669]" }
-      default:
-        return { bg: "bg-[#EAEAEA]", dot: "bg-[#777777]", text: "text-[#666666]" }
+      case "Belum diproses": return { bg: "bg-[#EAEAEA]", dot: "bg-[#777777]", text: "text-[#666666]" }
+      case "Sedang diproses": return { bg: "bg-[#FEF3C7]", dot: "bg-[#F59E0B]", text: "text-[#D97706]" } 
+      case "Selesai": return { bg: "bg-[#D1FAE5]", dot: "bg-[#10B981]", text: "text-[#059669]" }
+      default: return { bg: "bg-[#EAEAEA]", dot: "bg-[#777777]", text: "text-[#666666]" }
     }
   }
 
@@ -160,6 +149,7 @@ export default function DaftarBarangCustomer() {
             ) : (
               filteredItems.map((item, index) => {
                 const statusStyle = getStatusStyle(item.status) 
+                const validKeterangan = item.keteranganList?.filter((k: any) => k.qty || k.type) || [];
                 
                 return (
                   <div 
@@ -194,7 +184,8 @@ export default function DaftarBarangCustomer() {
 
                       </div>
 
-                      <div className="grid grid-cols-3 mt-6 gap-2 items-end">
+                      {/* 🔥 CLASS ITEMS-END DIUBAH MENJADI ITEMS-START DI SINI 🔥 */}
+                      <div className="grid grid-cols-3 mt-6 gap-2 items-start">
                         <div className="flex flex-col gap-1.5">
                           <span className="text-[#1A1A1A] font-bold text-[14px]">Customer</span>
                           <div className="flex items-center gap-1.5 text-[#2F56A6]">
@@ -208,11 +199,23 @@ export default function DaftarBarangCustomer() {
                           <span className="text-[#2F56A6] text-[13px] font-bold pl-0.5">{item.code}</span>
                         </div>
 
-                        <div className="flex justify-between items-end">
+                        <div className="flex justify-between items-end h-full">
                           <div className="flex flex-col gap-1.5">
                             <span className="text-[#1A1A1A] font-bold text-[14px]">Keterangan</span>
-                            <span className="text-[#2F56A6] text-[13px] font-bold pl-0.5">-</span>
+                            
+                            <div className="flex flex-col gap-0.5 pl-0.5">
+                              {validKeterangan.length > 0 ? (
+                                validKeterangan.map((ket: any, i: number) => (
+                                  <span key={i} className="text-[#2F56A6] text-[13px] font-bold">
+                                    {ket.qty} {ket.type}
+                                  </span>
+                                ))
+                              ) : (
+                                <span className="text-[#2F56A6] text-[13px] font-bold">-</span>
+                              )}
+                            </div>
                           </div>
+                          
                           <div 
                             onClick={() => handleOpenModal(item)}
                             className="w-7 h-7 bg-[#EFEFEF] hover:bg-[#E5E5E5] rounded-full flex items-center justify-center cursor-pointer transition-colors mb-0.5 active:scale-95"
@@ -234,6 +237,7 @@ export default function DaftarBarangCustomer() {
         <Plus size={28} className="text-[#2F56A6]" strokeWidth={3} />
       </button>
 
+      {/* Jika Modal Detail Barang butuh refresh data setelah ada update, bisa gunakan prop onSuccess={fetchDaftarBarang} */}
       <ModalDetailBarang 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 

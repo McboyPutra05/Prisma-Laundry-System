@@ -10,13 +10,10 @@ interface ModalDetailBarangProps {
 }
 
 export function ModalDetailBarang({ isOpen, onClose, itemData }: ModalDetailBarangProps) {
-  // Karena hanya melihat, kita anggap ini data yang diinput oleh customer (Dummy)
-  const cucianList = [
-    { id: 1, qty: "15 Lsn", type: "Bio Stone" },
-    { id: 2, qty: "5 Lsn", type: "Blue Black" }
-  ]
-
   if (!itemData) return null;
+
+  // 🔥 Tarik data asli dari database yang sudah diparsing di halaman utama 🔥
+  const rincianList = itemData.keteranganList || [];
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -64,18 +61,24 @@ export function ModalDetailBarang({ isOpen, onClose, itemData }: ModalDetailBara
           </div>
 
           {/* ==============================================
-              KETERANGAN CUCIAN (READ-ONLY LIST)
+              KETERANGAN CUCIAN (READ-ONLY LIST ASLI)
           ============================================== */}
           <div className="flex flex-col gap-2 mt-1">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Rincian Pekerjaan</label>
             
             <div className="flex flex-col gap-2.5 bg-white p-4 rounded-[16px] border border-gray-100 shadow-sm">
-              {cucianList.map((cucian, index) => (
-                <div key={cucian.id} className={`flex justify-between items-center ${index !== cucianList.length - 1 ? 'border-b border-gray-100 pb-2.5' : ''}`}>
-                  <span className="font-extrabold text-[#1A1A1A] text-[15px]">{cucian.qty}</span>
-                  <span className="font-medium text-gray-500 text-[14px]">{cucian.type}</span>
+              {rincianList.length > 0 ? (
+                rincianList.map((cucian: any, index: number) => (
+                  <div key={index} className={`flex justify-between items-center ${index !== rincianList.length - 1 ? 'border-b border-gray-100 pb-2.5' : ''}`}>
+                    <span className="font-extrabold text-[#1A1A1A] text-[15px]">{cucian.qty}</span>
+                    <span className="font-medium text-gray-500 text-[14px]">{cucian.type}</span>
+                  </div>
+                ))
+              ) : (
+                <div className="text-center py-2 text-gray-400 font-medium text-[13px]">
+                  Tidak ada rincian pekerjaan.
                 </div>
-              ))}
+              )}
             </div>
           </div>
 
@@ -91,6 +94,7 @@ export function ModalDetailBarang({ isOpen, onClose, itemData }: ModalDetailBara
           </Button>
           <Button 
             onClick={() => {
+              // Nantinya di sini kita bisa tambahkan logika untuk hit API ubah status jadi Selesai
               console.log("Status diubah ke Selesai!")
               onClose()
             }}
