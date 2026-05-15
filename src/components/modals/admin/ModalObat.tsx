@@ -40,14 +40,66 @@ export function ModalObat({ isOpen, onClose }: ModalObatProps) {
     }
   }
 
-  const handleSubmit = () => {
-    console.log("Data Obat Siap Kirim:", { tanggal, rincian: obatList })
-    onClose()
+  // 🔥 FUNGSI HIT API GOLANG UNTUK SIMPAN OBAT 🔥
+  const handleSubmit = async () => {
+    if (!tanggal) {
+      alert("Tanggal tidak boleh kosong!");
+      return;
+    }
+
+    // Ekstrak nama bulan dari input tanggal (misal: "15/02/2026" -> "Februari")
+    const parts = tanggal.split("/");
+    let namaBulan = "Januari"; // Default
+    if (parts.length === 3) {
+      const monthIndex = parseInt(parts[1], 10) - 1;
+      const daftarBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      if (monthIndex >= 0 && monthIndex <= 11) {
+        namaBulan = daftarBulan[monthIndex];
+      }
+    }
+
+    // Bersihkan data yang kosong sebelum dikirim
+    const validItems = obatList
+      .filter(item => item.jenis.trim() !== "" || item.banyak.trim() !== "")
+      .map(item => ({
+        name: item.jenis,
+        qty: item.banyak
+      }));
+
+    if (validItems.length === 0) {
+      alert("Minimal isi 1 jenis obat!");
+      return;
+    }
+
+    const payload = {
+      bulan: namaBulan,
+      tanggal: tanggal,
+      items: validItems
+    };
+
+    try {
+      const response = await fetch("http://localhost:8080/api/v1/obat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        alert("Data obat berhasil disimpan!");
+        onClose();
+      } else {
+        alert("Gagal simpan data: " + (result.error || "Server error"));
+      }
+    } catch (error) {
+      alert("Gagal terhubung ke backend Golang!");
+      console.error(error);
+    }
   }
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      {/* Lebar modal disesuaikan untuk mobile (w-[95vw]) dan padding dikurangi */}
       <DialogContent className="bg-[#F4F7FC] w-[95vw] sm:max-w-[540px] max-h-[90vh] overflow-y-auto p-5 md:p-6 rounded-[24px] md:rounded-[32px] border-none shadow-2xl [&>button]:hidden">
         
         <div className="flex justify-center -mt-2 mb-4 md:mb-6">
@@ -63,7 +115,7 @@ export function ModalObat({ isOpen, onClose }: ModalObatProps) {
             <label className="text-[#1A1A1A] font-bold text-[14px] md:text-[15px] ml-1">Tanggal</label>
             <input 
               type="text" 
-              placeholder="cth: 02/03/2026"
+              placeholder="cth: 15/02/2026"
               value={tanggal}
               onChange={(e) => setTanggal(e.target.value)}
               className="h-[44px] md:h-[48px] px-3 md:px-4 rounded-[12px] md:rounded-[14px] bg-white border border-gray-300 text-[#1A1A1A] text-[13px] md:text-[15px] font-medium outline-none focus-visible:ring-1 focus-visible:ring-[#2F56A6] focus-visible:border-[#2F56A6] shadow-sm transition-all"
@@ -71,11 +123,10 @@ export function ModalObat({ isOpen, onClose }: ModalObatProps) {
           </div>
 
           <div className="flex flex-col gap-2 mt-1 md:mt-2">
-            {/* Grid title disesuaikan agar sejajar persis dengan inputnya */}
             <div className="grid grid-cols-[1.5fr_1fr_auto] md:grid-cols-[1.5fr_1fr_auto] gap-2 md:gap-3 mb-1">
               <label className="text-[#1A1A1A] font-bold text-[13px] md:text-[15px] ml-1">Jenis</label>
               <label className="text-[#1A1A1A] font-bold text-[13px] md:text-[15px] ml-1">Banyak</label>
-              <div className="w-[32px] md:w-[36px]"></div> {/* Spacer sejajar tombol hapus */}
+              <div className="w-[32px] md:w-[36px]"></div> 
             </div>
             
             {obatList.map((obat) => (
