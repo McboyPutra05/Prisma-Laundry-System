@@ -1,19 +1,21 @@
 import { Search, Plus, User, ChevronDown } from "lucide-react"
 import { AdminNav } from "@/components/AdminNav"
 import { useState, useEffect } from "react"
-// 1. Import komponen modal yang baru kita buat
 import { ModalTambahBarang } from "@/components/modals/admin/ModalTambahBarang"
 
 export default function StatusBarangAdmin() {
   const [rows, setRows] = useState<any[]>([])
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [customers, setCustomers] = useState<any[]>([])
+  const [searchQuery, setSearchQuery] = useState("")
+  const [selectedCustomer, setSelectedCustomer] = useState("")
+  const [selectedStatus, setSelectedStatus] = useState("")
 
+  // Fetch Data Status Barang
   const fetchStatusBarang = async () => {
     try {
       const response = await fetch("http://localhost:8080/api/v1/status-barang", {
-        headers: {
-          "Content-Type": "application/json",
-        }
+        headers: { "Content-Type": "application/json" }
       });
       const result = await response.json();
 
@@ -35,9 +37,22 @@ export default function StatusBarangAdmin() {
     }
   };
 
-  // 2. Panggil saat halaman pertama kali diload
+  const fetchCustomers = async () => {
+    try {
+      const response = await fetch("http://localhost:8080/api/v1/customers");
+      const result = await response.json();
+
+      if (response.ok && result.data) {
+        setCustomers(result.data);
+      }
+    } catch (error) {
+      console.error("Gagal mengambil data customer:", error);
+    }
+  }
+
   useEffect(() => {
     fetchStatusBarang();
+    fetchCustomers();
   }, []);
 
   const getStatusStyle = (status: string) => {
@@ -50,6 +65,26 @@ export default function StatusBarangAdmin() {
         return { bg: "bg-[#EAEAEA]", text: "text-[#666666]", dot: "bg-[#777777]" }
     }
   }
+
+  // 🔥 3. Logika Filter Data Tabel
+  const filteredRows = rows.filter((row) => {
+    const matchSearch = 
+      row.customer.toLowerCase().includes(searchQuery.toLowerCase()) || 
+      row.kode.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      row.barang.toLowerCase().includes(searchQuery.toLowerCase());
+      
+    const matchCustomer = selectedCustomer === "" || row.customer === selectedCustomer;
+    
+    // Sesuaikan value dropdown dengan text status asli
+    let targetStatus = selectedStatus;
+    if (selectedStatus === "belum") targetStatus = "Belum diproses";
+    if (selectedStatus === "sedang") targetStatus = "Sedang diproses";
+    if (selectedStatus === "selesai") targetStatus = "Selesai";
+    
+    const matchStatus = selectedStatus === "" || row.status === targetStatus;
+
+    return matchSearch && matchCustomer && matchStatus;
+  });
 
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
@@ -82,11 +117,12 @@ export default function StatusBarangAdmin() {
               <input
                 type="text"
                 placeholder="Cari Customer, PO, atau Kode..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full h-[46px] pl-10 pr-4 rounded-[12px] bg-white border border-gray-200 text-[#1A1A1A] text-[14px] font-medium outline-none focus:ring-2 focus:ring-[#2F56A6] focus:border-transparent transition-all placeholder:text-gray-400 shadow-sm"
               />
             </div>
 
-            {/* 3. Panggil fungsi setIsModalOpen saat diklik */}
             <button 
               onClick={() => setIsModalOpen(true)}
               className="h-[46px] bg-[#2F56A6] hover:bg-[#203c75] text-white px-5 rounded-[12px] font-bold text-[14px] flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 whitespace-nowrap"
@@ -98,18 +134,25 @@ export default function StatusBarangAdmin() {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 mb-6">
-            <select className="h-[42px] bg-white border border-gray-200 rounded-[10px] px-4 text-[13px] font-bold text-[#1A1A1A] outline-none cursor-pointer hover:border-blue-400 transition-colors shadow-sm focus:ring-2 focus:ring-[#2F56A6]">
-              <option value="">Semua Jenis</option>
-              <option value="celana">Celana</option>
-              <option value="baju">Baju</option>
-            </select>
-            <select className="h-[42px] bg-white border border-gray-200 rounded-[10px] px-4 text-[13px] font-bold text-[#1A1A1A] outline-none cursor-pointer hover:border-blue-400 transition-colors shadow-sm focus:ring-2 focus:ring-[#2F56A6]">
+            {/* Filter Customer (Dinamis dari API) */}
+            <select 
+              value={selectedCustomer}
+              onChange={(e) => setSelectedCustomer(e.target.value)}
+              className="h-[42px] bg-white border border-gray-200 rounded-[10px] px-4 text-[13px] font-bold text-[#1A1A1A] outline-none cursor-pointer hover:border-blue-400 transition-colors shadow-sm focus:ring-2 focus:ring-[#2F56A6]"
+            >
               <option value="">Semua Customer</option>
-              <option value="bp-udin">Bp.Udin /RT</option>
-              <option value="balcano">Balcano</option>
+              {customers.map((c: any, idx: number) => (
+                <option key={idx} value={c.name}>{c.name}</option>
+              ))}
             </select>
-            <select className="h-[42px] bg-white border border-gray-200 rounded-[10px] px-4 text-[13px] font-bold text-[#1A1A1A] outline-none cursor-pointer hover:border-blue-400 transition-colors shadow-sm focus:ring-2 focus:ring-[#2F56A6]">
-              <option value="">Status Barang</option>
+
+            {/* Filter Status */}
+            <select 
+              value={selectedStatus}
+              onChange={(e) => setSelectedStatus(e.target.value)}
+              className="h-[42px] bg-white border border-gray-200 rounded-[10px] px-4 text-[13px] font-bold text-[#1A1A1A] outline-none cursor-pointer hover:border-blue-400 transition-colors shadow-sm focus:ring-2 focus:ring-[#2F56A6]"
+            >
+              <option value="">Semua Status</option>
               <option value="belum">Belum diproses</option>
               <option value="sedang">Sedang diproses</option>
               <option value="selesai">Selesai</option>
@@ -131,8 +174,8 @@ export default function StatusBarangAdmin() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.length > 0 ? (
-                    rows.map((row, i) => {
+                  {filteredRows.length > 0 ? (
+                    filteredRows.map((row, i) => {
                       const statusStyle = getStatusStyle(row.status)
                       return (
                         <tr key={i} className="border-b border-gray-50 hover:bg-[#F8FAFC] transition-colors">
@@ -154,7 +197,7 @@ export default function StatusBarangAdmin() {
                   ) : (
                     <tr>
                       <td colSpan={7} className="p-8 text-center text-gray-500 text-[14px]">
-                        Belum ada data status barang.
+                        Data barang tidak ditemukan.
                       </td>
                     </tr>
                   )}
@@ -163,6 +206,7 @@ export default function StatusBarangAdmin() {
             </div>
           </div>
 
+          {/* Pagination */}
           <div className="flex justify-end gap-1.5 mt-6">
             <Page number={1} active />
             <Page number={2} />
@@ -174,7 +218,6 @@ export default function StatusBarangAdmin() {
         </div>
       </div>
 
-      {/* 4. Sisipkan Komponen Modalnya di sini */}
       <ModalTambahBarang 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
