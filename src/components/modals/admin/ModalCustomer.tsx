@@ -5,24 +5,62 @@ import { Edit } from "lucide-react"
 interface ModalCustomerProps {
   isOpen: boolean
   onClose: () => void
+  onSuccess: () => void 
 }
 
-export function ModalCustomer({ isOpen, onClose }: ModalCustomerProps) {
+export function ModalCustomer({ isOpen, onClose, onSuccess }: ModalCustomerProps) {
   const [nama, setNama] = useState("")
   const [noWa, setNoWa] = useState("")
+  const [password, setPassword] = useState("") // 🔥 State baru untuk Password
 
   // Reset form tiap kali modal dibuka
   useEffect(() => {
     if (isOpen) {
       setNama("")
       setNoWa("")
+      setPassword("") // Reset password juga
     }
   }, [isOpen])
 
-  const handleSubmit = () => {
-    // Nantinya data ini yang dikirim ke API Golang
-    console.log("Data Customer Baru:", { nama, noWa })
-    onClose()
+  const handleSubmit = async () => {
+    // 1. Validasi input sederhana
+    if (!nama || !noWa || !password) {
+      alert("Harap isi semua kolom!");
+      return;
+    }
+
+    try {
+      const payload = {
+        name: nama,
+        phone: noWa,
+        password: password,
+        role: "customer"
+      }
+
+      console.log("Mengirim data ke backend:", payload);
+
+      const response = await fetch("http://localhost:8080/api/v1/customers", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload)
+      })
+
+      const result = await response.json();
+
+      if (response.ok) {
+        alert("Berhasil simpan data!");
+        onSuccess();
+        onClose();
+      } else {
+        alert("Gagal Simpan: " + (result.error || "Terjadi kesalahan di server"));
+        console.error("Detail Error:", result);
+      }
+    } catch (error) {
+      alert("Tidak bisa terhubung ke server Golang. Pastikan backend sudah jalan!");
+      console.error("Kesalahan Jaringan:", error);
+    }
   }
 
   return (
@@ -40,7 +78,6 @@ export function ModalCustomer({ isOpen, onClose }: ModalCustomerProps) {
         {/* FORM FIELDS */}
         <div className="flex flex-col gap-5 mt-2">
           
-          {/* Field Nama Customer */}
           <div className="flex flex-col gap-1.5">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Nama Customer</label>
             <input 
@@ -52,7 +89,6 @@ export function ModalCustomer({ isOpen, onClose }: ModalCustomerProps) {
             />
           </div>
 
-          {/* Field No. Wa */}
           <div className="flex flex-col gap-1.5">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">No. Wa</label>
             <input 
@@ -60,6 +96,18 @@ export function ModalCustomer({ isOpen, onClose }: ModalCustomerProps) {
               placeholder="cth: 086765812312"
               value={noWa}
               onChange={(e) => setNoWa(e.target.value)}
+              className="h-[48px] px-4 rounded-[14px] bg-white border border-gray-300 text-[#1A1A1A] font-medium outline-none focus-visible:ring-1 focus-visible:ring-[#2F56A6] focus-visible:border-[#2F56A6] shadow-sm transition-all"
+            />
+          </div>
+
+          {/* 🔥 FIELD PASSWORD BARU 🔥 */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Buat Password Sementara</label>
+            <input 
+              type="password" 
+              placeholder="Minimal 6 karakter"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="h-[48px] px-4 rounded-[14px] bg-white border border-gray-300 text-[#1A1A1A] font-medium outline-none focus-visible:ring-1 focus-visible:ring-[#2F56A6] focus-visible:border-[#2F56A6] shadow-sm transition-all"
             />
           </div>
