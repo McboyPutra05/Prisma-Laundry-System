@@ -1,8 +1,6 @@
 import { useState } from "react"
 import { User, ChevronDown, Search, Plus, Download, Calendar } from "lucide-react"
 import { AdminNav } from "@/components/AdminNav"
-
-// Import modal yang baru dibuat (pastikan path ini sudah benar)
 import { ModalPengeluaran } from "@/components/modals/admin/ModalPengeluaran"
 
 export default function PengeluaranAdmin() {
@@ -30,7 +28,7 @@ export default function PengeluaranAdmin() {
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
       <AdminNav />
 
-      <div className="flex-1 flex flex-col md:ml-[260px] w-full">
+      <div className="flex-1 flex flex-col md:ml-[260px] w-full relative">
         <header className="hidden md:flex h-20 bg-white border-b border-gray-200 items-center justify-end px-8 sticky top-0 z-30">
           <div className="flex items-center gap-4">
             <div className="flex flex-col text-right">
@@ -46,45 +44,49 @@ export default function PengeluaranAdmin() {
           </div>
         </header>
 
-        <div className="px-10 pt-10 pb-10 w-full max-w-[1100px] mx-auto">
-          <div className="flex justify-between items-center mb-8">
-            <h1 className="text-[28px] font-bold text-black">
+        <div className="px-6 md:px-10 pt-24 md:pt-10 pb-24 md:pb-10 w-full max-w-[1100px] mx-auto">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+            <h1 className="text-[24px] md:text-[28px] font-bold text-black leading-tight">
               Pengeluaran Bulanan
             </h1>
 
-            {/* BUTTON TAMBAH DATA (Trigger Modal) */}
+            {/* BUTTON TAMBAH DATA (Desktop) */}
             <button 
               onClick={() => setIsModalOpen(true)}
-              className="bg-gradient-to-r from-[#4F7CF3] to-[#3A66E0] hover:opacity-90 text-white px-6 py-3 rounded-xl flex items-center gap-2 font-medium shadow-sm transition-opacity"
+              className="hidden md:flex bg-gradient-to-r from-[#4F7CF3] to-[#3A66E0] hover:opacity-90 text-white px-6 py-3 rounded-xl items-center gap-2 font-medium shadow-sm transition-opacity active:scale-95"
             >
               <Plus size={18} />
               Tambah Data
             </button>
           </div>
 
-          <div className="flex justify-end items-end gap-5 mb-10">
-            <div className="flex items-center border-[2px] border-[#4285F4] rounded-[12px] overflow-hidden bg-white h-[46px] w-[320px]">
-              <div className="bg-[#4285F4] w-[46px] h-full flex items-center justify-center text-white flex-shrink-0">
+          {/* SEARCH & FILTER (FLEX-COL DI MOBILE) */}
+          <div className="flex flex-col md:flex-row justify-end items-stretch md:items-end gap-4 md:gap-5 mb-8 md:mb-10 w-full">
+            
+            {/* Search */}
+            <div className="flex items-center border-[2px] border-[#4285F4] rounded-[12px] overflow-hidden bg-white h-[46px] md:h-[50px] w-full md:w-[320px] shadow-sm">
+              <div className="bg-[#4285F4] w-[46px] md:w-[50px] h-full flex items-center justify-center text-white flex-shrink-0">
                 <Search size={20} strokeWidth={2.5} />
               </div>
               <input
                 type="text"
-                placeholder="search"
+                placeholder="Cari bulan..."
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
                 className="flex-1 px-3 text-[14px] outline-none text-gray-700 placeholder:text-gray-400 font-medium"
               />
             </div>
 
-            <div className="flex flex-col gap-1.5">
+            {/* Select Bulan */}
+            <div className="flex flex-col gap-1.5 w-full md:w-[200px]">
               <label className="text-[13px] font-extrabold text-[#1A1A1A] px-1">
                 Bulan
               </label>
-              <div className="relative h-[46px]">
+              <div className="relative h-[46px] md:h-[50px]">
                 <select 
                   value={selectedBulan}
                   onChange={(e) => setSelectedBulan(e.target.value)}
-                  className="h-full w-[200px] bg-white border border-gray-400 rounded-[10px] pl-3 pr-10 text-[14px] font-medium outline-none appearance-none cursor-pointer focus:ring-1 focus:ring-[#4285F4] focus:border-[#4285F4] transition-colors"
+                  className="h-full w-full bg-white border border-gray-400 rounded-[10px] pl-3 pr-10 text-[14px] font-medium outline-none appearance-none cursor-pointer focus:ring-1 focus:ring-[#4285F4] focus:border-[#4285F4] transition-colors shadow-sm"
                 >
                   <option value="">Pilih Bulan</option>
                   {data.map((b) => (
@@ -96,25 +98,27 @@ export default function PengeluaranAdmin() {
             </div>
 
           </div>
-          <div className="flex flex-col gap-6">
+
+          {/* LIST CARD EXPORT */}
+          <div className="flex flex-col gap-4 md:gap-6">
             {filteredData.length > 0 ? (
               filteredData.map((bulan, index) => (
                 <div
                   key={index}
-                  className="bg-[#E7D6B8] rounded-2xl px-6 py-6 flex justify-between items-center"
+                  className="bg-[#E7D6B8] rounded-2xl p-5 md:px-6 md:py-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-sm"
                 >
-                  <h2 className="text-[20px] font-semibold text-black">
+                  <h2 className="text-[18px] md:text-[20px] font-semibold text-black leading-snug">
                     Pengeluaran Bulan {bulan}
                   </h2>
 
-                  <button className="bg-gradient-to-r from-[#4F7CF3] to-[#3A66E0] hover:opacity-90 text-white px-5 py-2.5 rounded-xl flex items-center gap-2 text-sm font-medium shadow-sm transition-opacity">
-                    <Download size={16} />
+                  <button className="w-full md:w-auto bg-gradient-to-r from-[#4F7CF3] to-[#3A66E0] hover:opacity-90 text-white px-5 py-2.5 md:py-3 rounded-xl flex items-center justify-center gap-2 text-[14px] font-medium shadow-sm transition-opacity active:scale-95">
+                    <Download size={18} />
                     Export Pengeluaran
                   </button>
                 </div>
               ))
             ) : (
-              <div className="text-center py-10 text-gray-500 font-medium text-[15px]">
+              <div className="text-center py-10 md:py-20 text-gray-500 font-medium text-[14px] md:text-[15px]">
                 Data "{searchText || selectedBulan}" tidak ditemukan.
               </div>
             )}
@@ -123,7 +127,13 @@ export default function PengeluaranAdmin() {
         </div>
       </div>
 
-      {/* PANGGIL KOMPONEN MODAL DI SINI */}
+      <button 
+        onClick={() => setIsModalOpen(true)}
+        className="md:hidden fixed bottom-[90px] right-6 w-14 h-14 rounded-full bg-gradient-to-r from-[#4F7CF3] to-[#3A66E0] text-white shadow-lg flex items-center justify-center z-40 active:scale-95 transition-transform"
+      >
+        <Plus size={24} strokeWidth={2.5} />
+      </button>
+
       <ModalPengeluaran 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
