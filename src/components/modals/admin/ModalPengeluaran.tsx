@@ -11,7 +11,6 @@ export function ModalPengeluaran({ isOpen, onClose }: ModalPengeluaranProps) {
   const [tanggal, setTanggal] = useState("")
   const [total, setTotal] = useState("")
   
-  // State khusus untuk sistem input Tags (Barang)
   const [barangInput, setBarangInput] = useState("")
   const [barangList, setBarangList] = useState<string[]>([])
 
@@ -34,9 +33,52 @@ export function ModalPengeluaran({ isOpen, onClose }: ModalPengeluaranProps) {
     }
   }
 
-  // Fungsi untuk menghapus tag barang saat tombol "X" diklik
   const handleRemoveBarang = (itemToRemove: string) => {
     setBarangList(barangList.filter(item => item !== itemToRemove))
+  }
+
+  const handleSubmit = async () => {
+    if (!tanggal || barangList.length === 0 || !total) {
+      alert("Harap isi tanggal, minimal 1 barang, dan total pengeluaran!");
+      return;
+    }
+
+    const parts = tanggal.split("/");
+    let namaBulan = "Januari";
+    if (parts.length === 3) {
+      const monthIndex = parseInt(parts[1], 10) - 1;
+      const daftarBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      if (monthIndex >= 0 && monthIndex <= 11) {
+        namaBulan = daftarBulan[monthIndex];
+      }
+    }
+
+    const payload = {
+      bulan: namaBulan,
+      tanggal: tanggal,
+      barang: barangList.join(", "),
+      total: total
+    };
+
+    try {
+      const response = await fetch("http://localhost:8080/api/v1/pengeluaran", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        alert("Data pengeluaran berhasil disimpan!");
+        onClose();
+      } else {
+        alert("Gagal simpan data: " + (result.error || "Server error"));
+      }
+    } catch (error) {
+      alert("Gagal terhubung ke backend Golang!");
+      console.error(error);
+    }
   }
 
   return (
@@ -92,7 +134,7 @@ export function ModalPengeluaran({ isOpen, onClose }: ModalPengeluaranProps) {
             <label className="text-[#1A1A1A] font-bold text-[14px] md:text-[15px] ml-1">Total</label>
             <input 
               type="text" 
-              placeholder="cth: 15.000"
+              placeholder="cth: 15000"
               value={total}
               onChange={(e) => setTotal(e.target.value)}
               className="h-[44px] md:h-[48px] px-3 md:px-4 rounded-[12px] md:rounded-[14px] bg-white border border-gray-300 text-[#1A1A1A] text-[13px] md:text-[15px] font-medium outline-none focus-visible:ring-1 focus-visible:ring-[#2F56A6] focus-visible:border-[#2F56A6] shadow-sm transition-all"
@@ -110,10 +152,7 @@ export function ModalPengeluaran({ isOpen, onClose }: ModalPengeluaranProps) {
             Kembali
           </button>
           <button 
-            onClick={() => {
-              console.log({ tanggal, barangList, total })
-              onClose()
-            }}
+            onClick={handleSubmit}
             className="w-[45%] h-[46px] md:h-[52px] bg-[#0A52C6] hover:bg-[#08419e] text-white rounded-full font-bold text-[14px] md:text-[15px] shadow-md transition-all active:scale-95 outline-none"
           >
             Tambah Data

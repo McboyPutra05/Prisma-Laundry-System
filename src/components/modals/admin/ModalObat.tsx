@@ -40,14 +40,12 @@ export function ModalObat({ isOpen, onClose }: ModalObatProps) {
     }
   }
 
-  // 🔥 FUNGSI HIT API GOLANG UNTUK SIMPAN OBAT 🔥
   const handleSubmit = async () => {
     if (!tanggal) {
       alert("Tanggal tidak boleh kosong!");
       return;
     }
 
-    // Ekstrak nama bulan dari input tanggal (misal: "15/02/2026" -> "Februari")
     const parts = tanggal.split("/");
     let namaBulan = "Januari"; // Default
     if (parts.length === 3) {
