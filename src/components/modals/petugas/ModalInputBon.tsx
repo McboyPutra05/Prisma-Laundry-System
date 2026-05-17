@@ -8,25 +8,22 @@ interface ModalInputBonProps {
 }
 
 export function ModalInputBon({ isOpen, onClose }: ModalInputBonProps) {
-  // ================= STATE =================
   const [tanggal, setTanggal] = useState("")
-  const [items, setItems] = useState<string[]>(["lampu 32W"])
+  const [items, setItems] = useState<string[]>([])
   const [inputValue, setInputValue] = useState("")
   const [totalHarga, setTotalHarga] = useState("")
 
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // Reset state saat modal dibuka/ditutup
   useEffect(() => {
     if (isOpen) {
       setTanggal("")
-      setItems(["lampu 32W"])
+      setItems([])
       setInputValue("")
       setTotalHarga("")
     }
   }, [isOpen])
 
-  // ================= FUNGSI-FUNGSI =================
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && inputValue.trim() !== '') {
       e.preventDefault()
@@ -52,20 +49,51 @@ export function ModalInputBon({ isOpen, onClose }: ModalInputBonProps) {
     onClose()
   }
 
-  const handleSimpan = () => {
-    // Console log ini membantu kamu memastikan datanya masuk saat di-klik Selesai
-    console.log("=== Data Bon Disimpan ===")
-    console.log("Tanggal:", tanggal)
-    console.log("Daftar Barang:", items)
-    console.log("Total:", totalHarga)
-    handleClose()
+  const handleSimpan = async () => {
+    if (!tanggal || items.length === 0 || !totalHarga) {
+      alert("Harap isi tanggal, minimal 1 barang, dan total pembelian!");
+      return;
+    }
+
+    const parts = tanggal.split("-");
+    let namaBulan = "Januari";
+    if (parts.length === 3) {
+      const monthIndex = parseInt(parts[1], 10) - 1;
+      const daftarBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      namaBulan = daftarBulan[monthIndex] || "Januari";
+    }
+
+    const payload = {
+      bulan: namaBulan,
+      tanggal: tanggal,
+      barang: items.join(", "),
+      total: totalHarga
+    };
+
+    try {
+      const response = await fetch("http://localhost:8080/api/v1/pengeluaran", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+      if (response.ok) {
+        alert("Data Bon berhasil disimpan!");
+        handleClose();
+      } else {
+        alert("Gagal simpan data: " + (result.error || "Server error"));
+      }
+    } catch (error) {
+      alert("Gagal terhubung ke server!");
+      console.error(error);
+    }
   }
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="bg-[#F0F4FA] sm:max-w-[440px] p-6 md:p-8 rounded-[32px] border-none shadow-2xl [&>button]:hidden">
         
-        {/* BADGE TITLE */}
         <div className="flex justify-center -mt-4 mb-6">
           <div className="bg-[#2F56A6] text-white px-6 py-3 rounded-[14px] shadow-sm">
             <span className="font-bold text-[16px] tracking-wide">Bon Pembelian</span>
@@ -73,10 +101,6 @@ export function ModalInputBon({ isOpen, onClose }: ModalInputBonProps) {
         </div>
 
         <div className="flex flex-col gap-6">
-          
-          {/* ==============================================
-              INPUT 1: TANGGAL (BARU)
-          ============================================== */}
           <div className="flex flex-col gap-1.5 w-full">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Tanggal</label>
             <input 
@@ -87,13 +111,8 @@ export function ModalInputBon({ isOpen, onClose }: ModalInputBonProps) {
             />
           </div>
 
-          {/* ==============================================
-              INPUT 2: BELI APA AJA? (TAG INPUT STYLE)
-          ============================================== */}
           <div className="flex flex-col gap-1.5 w-full">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Beli apa aja?</label>
-            
-            {/* Area pembungkus Tags */}
             <div 
               onClick={handleContainerClick}
               className="min-h-[52px] bg-white border border-gray-400 rounded-[14px] p-2 flex flex-wrap gap-2 items-center cursor-text focus-within:ring-2 focus-within:ring-[#2F56A6] focus-within:border-transparent transition-all"
@@ -127,24 +146,19 @@ export function ModalInputBon({ isOpen, onClose }: ModalInputBonProps) {
               />
             </div>
           </div>
-
-          {/* ==============================================
-              INPUT 3: TOTAL PEMBELIAN
-          ============================================== */}
           <div className="flex flex-col gap-1.5 w-full">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Total Pembelian</label>
             <input 
               type="text"
               value={totalHarga}
               onChange={(e) => setTotalHarga(e.target.value)}
-              placeholder="50.000"
+              placeholder="50000"
               className="w-full h-[52px] bg-[#F0F4FA] border border-gray-400 rounded-[14px] px-4 text-[15px] text-[#1A1A1A] font-medium outline-none focus:ring-2 focus:ring-[#2F56A6] focus:border-transparent transition-all placeholder:text-gray-500"
             />
           </div>
 
         </div>
 
-        {/* BUTTONS */}
         <div className="flex justify-between items-center mt-10">
           <button 
             onClick={handleClose}
