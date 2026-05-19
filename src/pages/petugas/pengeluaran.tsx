@@ -3,23 +3,22 @@ import { MoreVertical, ChevronRight } from "lucide-react"
 import { PetugasNav } from "@/components/PetugasNav"
 import { ModalInputBon } from "@/components/modals/petugas/ModalInputBon"
 import { ModalInputObat } from "@/components/modals/petugas/ModalInputObat"
+import { ModalExport } from "@/components/modals/petugas/ModalExport"
 
 export default function PengeluaranPetugas() {
   const [isModalBonOpen, setIsModalBonOpen] = useState(false)
   const [isModalObatOpen, setIsModalObatOpen] = useState(false)
+  const [isModalExportOpen, setIsModalExportOpen] = useState(false)
+  const [exportType, setExportType] = useState<"Pengeluaran" | "Obat">("Pengeluaran")
 
-  const handleExportPengeluaran = () => {
-    const bulan = prompt("Masukkan bulan pengeluaran yang ingin di-export (contoh: Januari):");
-    if (bulan) {
-      window.open(`http://localhost:8080/api/v1/pengeluaran/export?bulan=${bulan.trim()}`, "_blank");
-    }
+  const executeExport = (bulan: string) => {
+    const endpoint = exportType === "Pengeluaran" ? "pengeluaran" : "obat"
+    window.open(`http://localhost:8080/api/v1/${endpoint}/export?bulan=${bulan.trim()}`, "_blank")
   }
 
-  const handleExportObat = () => {
-    const bulan = prompt("Masukkan bulan data obat yang ingin di-export (contoh: Januari):");
-    if (bulan) {
-      window.open(`http://localhost:8080/api/v1/obat/export?bulan=${bulan.trim()}`, "_blank");
-    }
+  const openExportModal = (type: "Pengeluaran" | "Obat") => {
+    setExportType(type)
+    setIsModalExportOpen(true)
   }
 
   const menus = [
@@ -31,9 +30,9 @@ export default function PengeluaranPetugas() {
     },
     {
       title: "Lihat Data Pengeluaran",
-      desc: "Klik untuk mendownload file Excel",
+      desc: "Klik untuk memilih bulan & download Excel",
       bg: "bg-[#CFE3C8]",
-      onClick: handleExportPengeluaran
+      onClick: () => openExportModal("Pengeluaran")
     },
     {
       title: "Kebutuhan Obat",
@@ -43,9 +42,9 @@ export default function PengeluaranPetugas() {
     },
     {
       title: "Lihat data obat yang dibutuhkan",
-      desc: "Klik untuk mendownload file Excel",
+      desc: "Klik untuk memilih bulan & download Excel",
       bg: "bg-[#E6D6D6]",
-      onClick: handleExportObat
+      onClick: () => openExportModal("Obat")
     }
   ]
 
@@ -58,7 +57,7 @@ export default function PengeluaranPetugas() {
           
           <div className="flex justify-between items-center px-6 pt-10 pb-6">
             <h1 className="text-[28px] font-bold text-[#1A1A1A] tracking-tight">
-              Pengeluaran
+              Pengeluaran & Obat
             </h1>
             <div className="w-10 h-10 bg-[#EFEFEF] hover:bg-[#E5E5E5] rounded-full flex items-center justify-center cursor-pointer transition-colors active:scale-95">
               <MoreVertical size={20} className="text-[#1A1A1A]" />
@@ -100,10 +99,19 @@ export default function PengeluaranPetugas() {
         isOpen={isModalBonOpen} 
         onClose={() => setIsModalBonOpen(false)} 
       />
+      
       <ModalInputObat 
         isOpen={isModalObatOpen} 
         onClose={() => setIsModalObatOpen(false)} 
       />
+
+      <ModalExport 
+        isOpen={isModalExportOpen}
+        onClose={() => setIsModalExportOpen(false)}
+        title={`Export ${exportType}`}
+        onExport={executeExport}
+      />
+
     </div>
   )
 }
