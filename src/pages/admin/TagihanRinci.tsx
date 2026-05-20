@@ -6,11 +6,10 @@ import { ModalTagihan } from "@/components/modals/admin/ModalTagihan"
 
 export default function TagihanRinci() {
   const navigate = useNavigate()
-  
-  // Mengambil Parameter Customer dari URL
   const { customerId } = useParams({ strict: false })
 
-  // State untuk data API
+  const [customerName, setCustomerName] = useState("")
+
   const [detailInvoice, setDetailInvoice] = useState<any[]>([])
   const [summary, setSummary] = useState({
     totalBulanIni: "0",
@@ -18,23 +17,21 @@ export default function TagihanRinci() {
     jumlahPO: "0"
   })
 
-  // State untuk mengontrol Modal Popup
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [selectedBulan, setSelectedBulan] = useState("Februari") 
 
-  // Fetch data dari API Backend
   useEffect(() => {
     const fetchTagihanRinci = async () => {
       if (!customerId) return;
-      
       try {
-        const response = await fetch(`http://localhost:8080/api/v1/tagihan/rinci/${customerId}`, {
-          headers: {
-            "Content-Type": "application/json",
-          }
+        const response = await fetch(`http://localhost:8080/api/v1/tagihan/rinci/${customerId}?bulan=${selectedBulan}`, {
+          headers: { "Content-Type": "application/json" }
         });
         const result = await response.json();
 
         if (response.ok && result.data) {
+          setCustomerName(result.data.customer_name || `ID: ${customerId}`)
+          
           setDetailInvoice(result.data.details || []);
           setSummary({
             totalBulanIni: result.data.summary?.total_bulan_ini?.toLocaleString('id-ID') || "0",
@@ -43,12 +40,11 @@ export default function TagihanRinci() {
           });
         }
       } catch (error) {
-        console.error("Gagal mengambil detail tagihan rinci:", error);
+        console.error("Gagal mengambil detail tagihan:", error);
       }
     };
-
     fetchTagihanRinci();
-  }, [customerId]);
+  }, [customerId, selectedBulan]);
 
   const handleKembali = (e: React.ChangeEvent<HTMLSelectElement>) => {
     if (e.target.value === "kembali") {
@@ -56,16 +52,17 @@ export default function TagihanRinci() {
     }
   }
 
+  const handleExport = () => {
+    if (!customerId) return;
+    const exportUrl = `http://localhost:8080/api/v1/tagihan/export/rinci/${customerId}?bulan=${selectedBulan}`;
+    window.open(exportUrl, "_blank");
+  }
+
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
       <AdminNav />
-
-      {/* =========================================
-          MAIN CONTENT AREA
-      ========================================= */}
       <div className="flex-1 flex flex-col md:ml-[260px] w-full min-h-screen relative">
         
-        {/* HEADER DESKTOP */}
         <header className="hidden md:flex h-20 bg-white border-b border-gray-200 items-center justify-end px-8 sticky top-0 z-30 shadow-sm">
           <div className="flex items-center gap-4 cursor-pointer hover:bg-gray-50 py-2 px-3 rounded-xl transition-colors">
             <div className="flex flex-col text-right">
@@ -81,14 +78,10 @@ export default function TagihanRinci() {
           </div>
         </header>
 
-        {/* CONTAINER KONTEN HALAMAN */}
         <div className="px-4 sm:px-6 md:px-10 pt-24 md:pt-8 pb-12 w-full max-w-[1400px] mx-auto flex-1 relative">
           
-          {/* JUDUL UTAMA & TOMBOL MASUKKAN DATA */}
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 md:mb-8">
             <h1 className="text-[28px] md:text-[32px] font-extrabold text-[#1A1A1A] tracking-tight">Tagihan Customer</h1>
-            
-            {/* Tombol Tambah Data */}
             <button 
               onClick={() => setIsModalOpen(true)}
               className="bg-[#4285F4] hover:bg-[#3367D6] text-white px-5 py-2.5 rounded-[10px] font-bold text-[14px] flex items-center gap-2 shadow-sm active:scale-95 transition-all"
@@ -99,7 +92,6 @@ export default function TagihanRinci() {
 
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
             
-            {/* 3 Summary Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
               <div className="bg-white border-2 border-[#4285F4] rounded-[12px] p-5 shadow-sm flex flex-col gap-4">
                 <div className="flex items-center gap-3">
@@ -133,18 +125,17 @@ export default function TagihanRinci() {
                     <h3 className="font-extrabold text-[22px] md:text-[24px] text-[#1A1A1A] tracking-tight">{summary.jumlahPO}</h3>
                     <span className="font-bold text-[14px] text-[#1A1A1A]">po</span>
                   </div>
-                  <div className="flex flex-col items-end text-[10px] font-bold text-gray-500"><span>Bulan Februari</span></div>
+                  <div className="flex flex-col items-end text-[10px] font-bold text-gray-500"><span>Bulan {selectedBulan}</span></div>
                 </div>
               </div>
             </div>
 
-            {/* Search, Filters, Export */}
             <div className="flex flex-col lg:flex-row justify-between items-end gap-4 mb-6">
               <div className="flex items-center border-[2px] border-[#4285F4] rounded-[10px] overflow-hidden bg-white h-[44px] w-full lg:w-[300px]">
                 <div className="bg-[#4285F4] h-full w-[44px] flex items-center justify-center text-white flex-shrink-0">
                   <Search size={20} strokeWidth={2.5}/>
                 </div>
-                <input type="text" placeholder="Cari customer" className="flex-1 h-full px-3 text-[14px] font-medium text-gray-700 outline-none" />
+                <input type="text" placeholder="Cari invoice" className="flex-1 h-full px-3 text-[14px] font-medium text-gray-700 outline-none" />
               </div>
 
               <div className="flex flex-col sm:flex-row items-end gap-4 w-full lg:w-auto">
@@ -154,26 +145,34 @@ export default function TagihanRinci() {
                     onChange={handleKembali}
                     className="h-[44px] w-full sm:w-[160px] bg-white border border-gray-400 rounded-[8px] px-3 text-[14px] font-medium outline-none cursor-pointer hover:border-[#4285F4] focus:ring-1 focus:ring-[#4285F4]"
                   >
-                    <option value="stay">ID: {customerId || "Customer"}</option>
+                    <option value="stay">{customerName || "Memuat data..."}</option>
                     <option value="kembali">🔙 Kembali ke Awal</option>
                   </select>
                 </div>
                 <div className="flex flex-col gap-1.5 w-full sm:w-auto relative">
                   <label className="font-extrabold text-[13px] text-[#1A1A1A] px-1">Bulan</label>
                   <div className="relative h-[44px]">
-                    <select className="h-full w-full sm:w-[180px] bg-white border border-gray-400 rounded-[8px] pl-3 pr-10 text-[14px] font-medium appearance-none outline-none cursor-pointer hover:border-[#4285F4] focus:ring-1 focus:ring-[#4285F4]">
-                      <option>Februari 2026</option>
+                    <select 
+                      value={selectedBulan}
+                      onChange={(e) => setSelectedBulan(e.target.value)}
+                      className="h-full w-full sm:w-[180px] bg-white border border-gray-400 rounded-[8px] pl-3 pr-10 text-[14px] font-medium appearance-none outline-none cursor-pointer hover:border-[#4285F4] focus:ring-1 focus:ring-[#4285F4]"
+                    >
+                      {["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"].map(b => (
+                        <option key={b} value={b}>{b}</option>
+                      ))}
                     </select>
                     <Calendar size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 pointer-events-none" />
                   </div>
                 </div>
-                <button className="h-[44px] bg-[#4285F4] hover:bg-[#3367D6] text-white px-6 rounded-[10px] font-bold text-[14px] flex items-center justify-center gap-2 w-full sm:w-auto mt-4 sm:mt-0 shadow-sm active:scale-95 transition-all">
+                <button 
+                  onClick={handleExport}
+                  className="h-[44px] bg-[#4285F4] hover:bg-[#3367D6] text-white px-6 rounded-[10px] font-bold text-[14px] flex items-center justify-center gap-2 w-full sm:w-auto mt-4 sm:mt-0 shadow-sm active:scale-95 transition-all"
+                >
                   <Download size={18} strokeWidth={2.5} /> Export Tagihan
                 </button>
               </div>
             </div>
 
-            {/* Tabel Surat Jalan Invoice */}
             <div className="bg-[#E2E8F0] p-4 md:p-6 rounded-[20px] shadow-inner overflow-x-auto [&::-webkit-scrollbar]:h-[8px] [&::-webkit-scrollbar-thumb]:bg-gray-400 hover:[&::-webkit-scrollbar-thumb]:bg-gray-500 [&::-webkit-scrollbar-thumb]:rounded-full">
               <table className="w-full text-center border-collapse border border-black min-w-[800px] bg-white">
                 <thead>
@@ -216,7 +215,7 @@ export default function TagihanRinci() {
                   {detailInvoice.length === 0 && (
                     <tr>
                       <td colSpan={7} className="border border-black py-8 text-center text-gray-500 font-medium">
-                        Tidak ada data rincian tagihan untuk customer ini.
+                        Tidak ada data rincian tagihan untuk customer ini pada bulan {selectedBulan}.
                       </td>
                     </tr>
                   )}
@@ -230,8 +229,8 @@ export default function TagihanRinci() {
 
       <ModalTagihan 
         isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
-        customerName={`ID: ${customerId || "Customer"}`} 
+        onClose={() => setIsModalOpen(false)}
+        customerName={customerName || "Customer"} 
       />
 
     </div>
