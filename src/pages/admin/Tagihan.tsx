@@ -34,7 +34,6 @@ export default function TagihanAdmin() {
       }
     };
 
-    // 🔥 FETCH CUSTOMERS UNTUK DROPDOWN
     const fetchCustomers = async () => {
       try {
         const response = await fetch("http://localhost:8080/api/v1/customers");
