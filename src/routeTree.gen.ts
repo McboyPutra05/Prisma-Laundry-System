@@ -20,6 +20,7 @@ import { Route as CustomerDaftar_barangRouteImport } from './routes/customer/daf
 import { Route as CustomerRiwayatKasbonRouteImport } from './routes/customer/Riwayat-kasbon'
 import { Route as AdminStatusBarangRouteImport } from './routes/admin/status-barang'
 import { Route as AdminPengeluaranRouteImport } from './routes/admin/pengeluaran'
+import { Route as AdminPembayaranRouteImport } from './routes/admin/pembayaran'
 import { Route as AdminObatRouteImport } from './routes/admin/obat'
 import { Route as AdminDashboardRouteImport } from './routes/admin/dashboard'
 import { Route as AdminCustomerRouteImport } from './routes/admin/customer'
@@ -81,6 +82,11 @@ const AdminPengeluaranRoute = AdminPengeluaranRouteImport.update({
   path: '/admin/pengeluaran',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminPembayaranRoute = AdminPembayaranRouteImport.update({
+  id: '/admin/pembayaran',
+  path: '/admin/pembayaran',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminObatRoute = AdminObatRouteImport.update({
   id: '/admin/obat',
   path: '/admin/obat',
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/admin/customer': typeof AdminCustomerRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/obat': typeof AdminObatRoute
+  '/admin/pembayaran': typeof AdminPembayaranRoute
   '/admin/pengeluaran': typeof AdminPengeluaranRoute
   '/admin/status-barang': typeof AdminStatusBarangRoute
   '/customer/Riwayat-kasbon': typeof CustomerRiwayatKasbonRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByTo {
   '/admin/customer': typeof AdminCustomerRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/obat': typeof AdminObatRoute
+  '/admin/pembayaran': typeof AdminPembayaranRoute
   '/admin/pengeluaran': typeof AdminPengeluaranRoute
   '/admin/status-barang': typeof AdminStatusBarangRoute
   '/customer/Riwayat-kasbon': typeof CustomerRiwayatKasbonRoute
@@ -150,6 +158,7 @@ export interface FileRoutesById {
   '/admin/customer': typeof AdminCustomerRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/obat': typeof AdminObatRoute
+  '/admin/pembayaran': typeof AdminPembayaranRoute
   '/admin/pengeluaran': typeof AdminPengeluaranRoute
   '/admin/status-barang': typeof AdminStatusBarangRoute
   '/customer/Riwayat-kasbon': typeof CustomerRiwayatKasbonRoute
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/admin/customer'
     | '/admin/dashboard'
     | '/admin/obat'
+    | '/admin/pembayaran'
     | '/admin/pengeluaran'
     | '/admin/status-barang'
     | '/customer/Riwayat-kasbon'
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/admin/customer'
     | '/admin/dashboard'
     | '/admin/obat'
+    | '/admin/pembayaran'
     | '/admin/pengeluaran'
     | '/admin/status-barang'
     | '/customer/Riwayat-kasbon'
@@ -206,6 +217,7 @@ export interface FileRouteTypes {
     | '/admin/customer'
     | '/admin/dashboard'
     | '/admin/obat'
+    | '/admin/pembayaran'
     | '/admin/pengeluaran'
     | '/admin/status-barang'
     | '/customer/Riwayat-kasbon'
@@ -225,6 +237,7 @@ export interface RootRouteChildren {
   AdminCustomerRoute: typeof AdminCustomerRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
   AdminObatRoute: typeof AdminObatRoute
+  AdminPembayaranRoute: typeof AdminPembayaranRoute
   AdminPengeluaranRoute: typeof AdminPengeluaranRoute
   AdminStatusBarangRoute: typeof AdminStatusBarangRoute
   CustomerRiwayatKasbonRoute: typeof CustomerRiwayatKasbonRoute
@@ -317,6 +330,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPengeluaranRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/pembayaran': {
+      id: '/admin/pembayaran'
+      path: '/admin/pembayaran'
+      fullPath: '/admin/pembayaran'
+      preLoaderRoute: typeof AdminPembayaranRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/obat': {
       id: '/admin/obat'
       path: '/admin/obat'
@@ -361,6 +381,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminCustomerRoute: AdminCustomerRoute,
   AdminDashboardRoute: AdminDashboardRoute,
   AdminObatRoute: AdminObatRoute,
+  AdminPembayaranRoute: AdminPembayaranRoute,
   AdminPengeluaranRoute: AdminPengeluaranRoute,
   AdminStatusBarangRoute: AdminStatusBarangRoute,
   CustomerRiwayatKasbonRoute: CustomerRiwayatKasbonRoute,

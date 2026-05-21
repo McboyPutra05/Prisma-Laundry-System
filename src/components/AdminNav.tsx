@@ -10,25 +10,24 @@ import {
   Users, 
   LogOut, 
   Menu, 
-  X 
+  X,
+  CreditCard
 } from "lucide-react"
 
 export function AdminNav() {
   const [isMobileOpen, setIsMobileOpen] = useState(false)
-
   const menus = [
     { title: "Dashboard", icon: <Home size={22} />, route: "/admin/dashboard" },
     { title: "Status Barang", icon: <ClipboardList size={22} />, route: "/admin/Status-barang" },
     { title: "Tagihan", icon: <Receipt size={22} />, route: "/admin/tagihan" },
+    { title: "Pembayaran", icon: <CreditCard size={22} />, route: "/admin/pembayaran" },
     { title: "Pengeluaran", icon: <Wallet size={22} />, route: "/admin/pengeluaran" },
     { title: "Obat", icon: <FlaskConical size={22} />, route: "/admin/obat" },
     { title: "Customer", icon: <Users size={22} />, route: "/admin/customer" },
   ]
 
-  // Komponen isi Sidebar (digunakan di Desktop & Mobile agar DRY)
   const SidebarContent = (
     <div className="flex flex-col h-full bg-white">
-      {/* Brand & Logo */}
       <div className="h-20 flex items-center px-6 border-b border-gray-100 flex-shrink-0">
         <div className="flex items-center gap-3">
           <div className="bg-[#2F56A6] p-1.5 rounded-lg">
@@ -38,17 +37,14 @@ export function AdminNav() {
         </div>
       </div>
 
-      {/* Menu List */}
       <div className="flex-1 overflow-y-auto py-6 px-4 flex flex-col gap-1.5 [&::-webkit-scrollbar]:hidden">
         {menus.map((menu, index) => (
           <Link
             key={index}
             to={menu.route}
-            onClick={() => setIsMobileOpen(false)} // Tutup menu mobile jika link diklik
-            activeOptions={{ exact: true }}
-            className="flex items-center gap-3.5 px-4 py-3.5 rounded-[12px] font-semibold text-[15px] transition-all cursor-pointer"
-            activeProps={{ className: "bg-[#2F56A6] text-white shadow-md" }}
-            inactiveProps={{ className: "text-gray-600 hover:bg-gray-50 hover:text-[#2F56A6]" }}
+            onClick={() => setIsMobileOpen(false)} 
+            activeOptions={{ exact: false }}
+            className="flex items-center gap-3.5 px-4 py-3.5 rounded-[12px] font-semibold text-[15px] transition-all cursor-pointer [&.active]:bg-[#2F56A6] [&.active]:text-white [&.active]:shadow-md text-gray-600 hover:bg-gray-50 hover:text-[#2F56A6]"
           >
             {menu.icon}
             {menu.title}
@@ -61,7 +57,6 @@ export function AdminNav() {
         <button 
           onClick={() => {
             console.log("Keluar / Logout")
-            // Tambahkan logic logout di sini
           }}
           className="flex items-center gap-3 font-bold text-[16px] text-[#E02424] hover:bg-red-50 px-4 py-3 rounded-[12px] transition-colors w-full cursor-pointer"
         >
@@ -74,9 +69,6 @@ export function AdminNav() {
 
   return (
     <>
-      {/* =========================================
-          1. TOP BAR MOBILE (Hamburger Button)
-      ========================================= */}
       <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-100 flex items-center justify-between px-4 z-40 shadow-sm">
         <div className="flex items-center gap-2.5">
           <div className="bg-[#2F56A6] p-1.5 rounded-md">
@@ -99,11 +91,10 @@ export function AdminNav() {
       {isMobileOpen && (
         <div 
           className="md:hidden fixed inset-0 bg-black/40 z-[60] animate-in fade-in duration-200"
-          onClick={() => setIsMobileOpen(false)} // Klik di luar menu akan menutup menu
+          onClick={() => setIsMobileOpen(false)} 
         />
       )}
 
-      {/* Sidebar Panel Mobile */}
       <div 
         className={`md:hidden fixed inset-y-0 left-0 w-[260px] bg-white z-[70] transform transition-transform duration-300 ease-in-out ${
           isMobileOpen ? "translate-x-0" : "-translate-x-full"
