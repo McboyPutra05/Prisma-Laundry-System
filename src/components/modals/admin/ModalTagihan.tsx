@@ -8,66 +8,84 @@ interface ModalTagihanProps {
   isOpen: boolean
   onClose: () => void
   customerName?: string
+  customerId?: string
+  onSuccess?: () => void
 }
 
-export function ModalTagihan({ isOpen, onClose, customerName }: ModalTagihanProps) {
-  // State untuk form statis (Merk & Kode PO)
+export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSuccess }: ModalTagihanProps) {
+  const [tanggal, setTanggal] = useState("")
   const [merk, setMerk] = useState("")
   const [kodePo, setKodePo] = useState("")
 
-  // State untuk daftar cucian (Memasukkan Qty, Jenis, dan Harga Satuan)
   const [cucianList, setCucianList] = useState([
-    { id: 1, qty: "", type: "", harga: "" }
+    { id: 1, qty: "", item: "", jenisCucian: "", harga: "" }
   ])
 
-  // Reset form tiap kali modal dibuka agar kembali ke kondisi kosong/awal
   useEffect(() => {
     if (isOpen) {
+      setTanggal("")
       setMerk("")
       setKodePo("")
-      setCucianList([{ id: Date.now(), qty: "", type: "", harga: "" }])
+      setCucianList([{ id: Date.now(), qty: "", item: "", jenisCucian: "", harga: "" }])
     }
   }, [isOpen])
 
-  // Fungsi untuk menambah baris input baru
   const handleTambahCucian = () => {
     setCucianList([
       ...cucianList,
-      { id: Date.now(), qty: "", type: "", harga: "" }
+      { id: Date.now(), qty: "", item: "", jenisCucian: "", harga: "" }
     ])
   }
 
-  // Fungsi untuk mengupdate value ketikan user di baris tertentu
-  const handleChangeCucian = (id: number, field: 'qty' | 'type' | 'harga', value: string) => {
-    setCucianList(cucianList.map(item => 
-      item.id === id ? { ...item, [field]: value } : item
+  const handleChangeCucian = (id: number, field: 'qty' | 'item' | 'jenisCucian' | 'harga', value: string) => {
+    setCucianList(cucianList.map(row => 
+      row.id === id ? { ...row, [field]: value } : row
     ))
   }
 
-  // Fungsi untuk menghapus baris (hanya muncul jika baris > 1)
   const handleHapusCucian = (id: number) => {
     if (cucianList.length > 1) {
-      setCucianList(cucianList.filter(item => item.id !== id))
+      setCucianList(cucianList.filter(row => row.id !== id))
     }
   }
 
-  // Fungsi saat tombol Selesai diklik
-  const handleSubmit = () => {
-    // Ini format JSON yang nantinya akan kita tembak ke API Golang
+  const handleSubmit = async () => {
+    if (!tanggal || !customerId) {
+      alert("Harap isi tanggal transaksi terlebih dahulu!")
+      return
+    }
+
     const payload = {
-      customer: customerName,
+      customer_id: customerId,
+      tanggal: tanggal,
       merk: merk,
       kode_po: kodePo,
       rincian: cucianList
     }
     
-    console.log("Data Tagihan Siap Kirim:", payload)
-    onClose() // Tutup modal setelah selesai
+    try {
+      const response = await fetch("http://localhost:8080/api/v1/tagihan/rinci", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+
+      if (response.ok) {
+        alert("Data Tagihan Berhasil Disimpan ke Database!")
+        if (onSuccess) onSuccess()
+        else onClose()
+      } else {
+        alert("Gagal menyimpan data ke server.")
+      }
+    } catch (error) {
+      alert("Terjadi kesalahan jaringan.")
+      console.error(error)
+    }
   }
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-[#F4F7FC] sm:max-w-[540px] max-h-[90vh] overflow-y-auto p-6 rounded-[32px] border-none shadow-2xl [&>button]:hidden">
+      <DialogContent className="bg-[#F4F7FC] sm:max-w-[680px] max-h-[90vh] overflow-y-auto p-6 md:p-8 rounded-[32px] border-none shadow-2xl [&>button]:hidden">
         
         {/* BADGE TITLE */}
         <div className="flex justify-center -mt-2 mb-2">
@@ -77,10 +95,7 @@ export function ModalTagihan({ isOpen, onClose, customerName }: ModalTagihanProp
           </div>
         </div>
 
-        {/* FORM FIELDS */}
         <div className="flex flex-col gap-4 mt-2">
-          
-          {/* Customer (Read Only) */}
           <div className="flex flex-col gap-1.5">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Customer</label>
             <Input 
@@ -90,8 +105,16 @@ export function ModalTagihan({ isOpen, onClose, customerName }: ModalTagihanProp
             />
           </div>
 
-          {/* Merk & Kode/PO (Berdampingan) */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Tanggal</label>
+              <Input 
+                type="date"
+                value={tanggal}
+                onChange={(e) => setTanggal(e.target.value)}
+                className="h-[48px] rounded-[14px] bg-white border-gray-300 text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm uppercase cursor-pointer"
+              />
+            </div>
             <div className="flex flex-col gap-1.5">
               <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Merk</label>
               <Input 
@@ -112,50 +135,56 @@ export function ModalTagihan({ isOpen, onClose, customerName }: ModalTagihanProp
             </div>
           </div>
 
-          {/* ==============================================
-              RINCIAN CUCIAN & HARGA (DINAMIS BISA DITAMBAH)
-          ============================================== */}
-          <div className="flex flex-col gap-2 mt-1">
+          <div className="flex flex-col gap-2 mt-1 w-full">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Rincian Cucian & Harga</label>
             
             {cucianList.map((cucian) => (
-              <div key={cucian.id} className="grid grid-cols-[1fr_2fr_1.5fr_auto] gap-2 items-center animate-in fade-in slide-in-from-top-2 duration-300">
+              <div key={cucian.id} className="grid grid-cols-[0.8fr_2fr_2fr_1.5fr_auto] gap-2 items-center animate-in fade-in slide-in-from-top-2 duration-300">
+                
                 <Input 
                   value={cucian.qty}
                   onChange={(e) => handleChangeCucian(cucian.id, 'qty', e.target.value)}
                   placeholder="Qty"
                   type="number"
-                  className="h-[48px] rounded-[14px] bg-[#DFE8FF] border-[#2F56A6] text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm px-3"
+                  className="h-[48px] rounded-[14px] bg-[#DFE8FF] border-[#2F56A6] text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm px-3 text-center"
                 />
+                
                 <Input 
-                  value={cucian.type}
-                  onChange={(e) => handleChangeCucian(cucian.id, 'type', e.target.value)}
-                  placeholder="Keterangan (cth: Bio Stone)"
+                  value={cucian.item}
+                  onChange={(e) => handleChangeCucian(cucian.id, 'item', e.target.value)}
+                  placeholder="Barang (Cth: C Panjang)"
                   className="h-[48px] rounded-[14px] bg-[#DFE8FF] border-[#2F56A6] text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm px-3"
                 />
+
+                <Input 
+                  value={cucian.jenisCucian}
+                  onChange={(e) => handleChangeCucian(cucian.id, 'jenisCucian', e.target.value)}
+                  placeholder="Proses (Cth: Bio Stone)"
+                  className="h-[48px] rounded-[14px] bg-[#DFE8FF] border-[#2F56A6] text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm px-3"
+                />
+                
                 <Input 
                   value={cucian.harga}
                   onChange={(e) => handleChangeCucian(cucian.id, 'harga', e.target.value)}
-                  placeholder="Harga Rp"
+                  placeholder="Harga (Rp)"
                   type="number"
                   className="h-[48px] rounded-[14px] bg-[#DFE8FF] border-[#2F56A6] text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm px-3"
                 />
                 
-                {/* Tombol Hapus */}
                 {cucianList.length > 1 ? (
                   <button 
                     onClick={() => handleHapusCucian(cucian.id)}
-                    className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                    className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors flex-shrink-0"
+                    title="Hapus baris"
                   >
                     <Trash2 size={20} />
                   </button>
                 ) : (
-                  <div className="w-[36px]" /> // Spacer agar layout sejajar
+                  <div className="w-[36px]" /> 
                 )}
               </div>
             ))}
 
-            {/* Link Tambah Cucian */}
             <div className="flex justify-end mt-1 pr-1">
               <span 
                 onClick={handleTambahCucian}

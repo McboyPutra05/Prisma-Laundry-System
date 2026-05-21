@@ -20,29 +20,30 @@ export default function TagihanRinci() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedBulan, setSelectedBulan] = useState("Februari") 
 
-  useEffect(() => {
-    const fetchTagihanRinci = async () => {
-      if (!customerId) return;
-      try {
-        const response = await fetch(`http://localhost:8080/api/v1/tagihan/rinci/${customerId}?bulan=${selectedBulan}`, {
-          headers: { "Content-Type": "application/json" }
-        });
-        const result = await response.json();
+  const fetchTagihanRinci = async () => {
+    if (!customerId) return;
+    try {
+      const response = await fetch(`http://localhost:8080/api/v1/tagihan/rinci/${customerId}?bulan=${selectedBulan}`, {
+        headers: { "Content-Type": "application/json" }
+      });
+      const result = await response.json();
 
-        if (response.ok && result.data) {
-          setCustomerName(result.data.customer_name || `ID: ${customerId}`)
-          
-          setDetailInvoice(result.data.details || []);
-          setSummary({
-            totalBulanIni: result.data.summary?.total_bulan_ini?.toLocaleString('id-ID') || "0",
-            totalBelumDibayar: result.data.summary?.total_belum_dibayar?.toLocaleString('id-ID') || "0",
-            jumlahPO: result.data.summary?.jumlah_po || "0"
-          });
-        }
-      } catch (error) {
-        console.error("Gagal mengambil detail tagihan:", error);
+      if (response.ok && result.data) {
+        setCustomerName(result.data.customer_name || `ID: ${customerId}`)
+        
+        setDetailInvoice(result.data.details || []);
+        setSummary({
+          totalBulanIni: result.data.summary?.total_bulan_ini?.toLocaleString('id-ID') || "0",
+          totalBelumDibayar: result.data.summary?.total_belum_dibayar?.toLocaleString('id-ID') || "0",
+          jumlahPO: result.data.summary?.jumlah_po || "0"
+        });
       }
-    };
+    } catch (error) {
+      console.error("Gagal mengambil detail tagihan:", error);
+    }
+  };
+
+  useEffect(() => {
     fetchTagihanRinci();
   }, [customerId, selectedBulan]);
 
@@ -207,8 +208,12 @@ export default function TagihanRinci() {
                         <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">{row.qty}</td>
                         <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">{row.item}</td>
                         <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">{row.trt}</td>
-                        <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">{row.harga}</td>
-                        <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">{row.total}</td>
+                        <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">
+                          {row.harga ? `Rp ${Number(row.harga).toLocaleString('id-ID')}` : '-'}
+                        </td>
+                        <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">
+                          {row.total ? `Rp ${Number(row.total).toLocaleString('id-ID')}` : '-'}
+                        </td>
                       </tr>
                     )
                   })}
@@ -231,6 +236,11 @@ export default function TagihanRinci() {
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)}
         customerName={customerName || "Customer"} 
+        customerId={customerId}
+        onSuccess={() => {
+          setIsModalOpen(false)
+          fetchTagihanRinci()
+        }}
       />
 
     </div>
