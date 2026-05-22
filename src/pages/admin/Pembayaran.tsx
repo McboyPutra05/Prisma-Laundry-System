@@ -5,7 +5,8 @@ import { ModalPembayaran } from "@/components/modals/admin/ModalPembayaran"
 
 export default function PembayaranAdmin() {
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [selectedBulan, setSelectedBulan] = useState("Februari")
+  
+  const [selectedBulan, setSelectedBulan] = useState("") 
   const [searchName, setSearchName] = useState("")
   
   const [pembayaranList, setPembayaranList] = useState<any[]>([])
@@ -32,7 +33,6 @@ export default function PembayaranAdmin() {
     return new Intl.NumberFormat("id-ID").format(angka)
   }
 
-  // Filter pencarian nama di frontend
   const filteredList = pembayaranList.filter(p => 
     p.customer.toLowerCase().includes(searchName.toLowerCase())
   )
@@ -76,7 +76,7 @@ export default function PembayaranAdmin() {
               <div className="bg-white border-2 border-[#4285F4] rounded-[16px] p-5 shadow-sm flex flex-col gap-4">
                 <div className="flex items-center gap-3">
                   <div className="bg-[#4285F4] text-white p-2 rounded-[10px]"><Wallet size={20} strokeWidth={2.5}/></div>
-                  <span className="font-bold text-[#1A1A1A] text-[14px] md:text-[15px]">Total Diterima Bulan Ini</span>
+                  <span className="font-bold text-[#1A1A1A] text-[14px] md:text-[15px]">Total Diterima</span>
                 </div>
                 <h3 className="font-extrabold text-[24px] md:text-[28px] text-[#1A1A1A] tracking-tight mt-2">
                   Rp {formatRupiah(summary.total_diterima)}
@@ -86,7 +86,7 @@ export default function PembayaranAdmin() {
               <div className="bg-white border-2 border-[#4285F4] rounded-[16px] p-5 shadow-sm flex flex-col gap-4">
                 <div className="flex items-center gap-3">
                   <div className="bg-[#4285F4] text-white p-2 rounded-[10px]"><CreditCard size={20} strokeWidth={2.5}/></div>
-                  <span className="font-bold text-[#1A1A1A] text-[14px] md:text-[15px]">Transaksi Bulan Ini</span>
+                  <span className="font-bold text-[#1A1A1A] text-[14px] md:text-[15px]">Jumlah Transaksi</span>
                 </div>
                 <h3 className="font-extrabold text-[24px] md:text-[28px] text-[#1A1A1A] tracking-tight mt-2">
                   {summary.total_transaksi} <span className="text-[14px] font-semibold text-gray-500">Transaksi</span>
