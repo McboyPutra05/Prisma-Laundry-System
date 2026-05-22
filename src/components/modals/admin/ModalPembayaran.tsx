@@ -1,36 +1,65 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Wallet } from "lucide-react"
 
 interface ModalPembayaranProps {
   isOpen: boolean
   onClose: () => void
+  onSuccess: () => void
 }
 
-export function ModalPembayaran({ isOpen, onClose }: ModalPembayaranProps) {
-  // State Form Input
+export function ModalPembayaran({ isOpen, onClose, onSuccess }: ModalPembayaranProps) {
   const [formData, setFormData] = useState({
-    customerId: "",
+    customer_id: "",
     tanggal: "",
     nominal: "",
     metode: "Transfer",
     keterangan: ""
   })
 
-  // Dummy Data Customer untuk Select
-  const mockCustomers = [
-    { id: "1", name: "Bp. Udin" },
-    { id: "2", name: "Hotel Melati" },
-  ]
+  const [customers, setCustomers] = useState<{id: string, name: string}[]>([])
 
-  const handleSimpan = () => {
-    console.log("Data Pembayaran:", formData)
-    alert("Data pembayaran berhasil disimpan! (Ini masih UI mock)")
-    
-    // Reset form setelah simpan
-    setFormData({ customerId: "", tanggal: "", nominal: "", metode: "Transfer", keterangan: "" })
-    // Tutup modal
-    onClose()
+  useEffect(() => {
+    if (isOpen) {
+      setFormData({ customer_id: "", tanggal: "", nominal: "", metode: "Transfer", keterangan: "" })
+      
+      fetch("http://localhost:8080/api/v1/customers")
+        .then(res => res.json())
+        .then(res => {
+          if (res.data) setCustomers(res.data)
+        })
+        .catch(err => console.error("Gagal ambil customer:", err))
+    }
+  }, [isOpen])
+
+  const handleSimpan = async () => {
+    if (!formData.customer_id || !formData.tanggal || !formData.nominal) {
+      alert("Customer, Tanggal, dan Nominal wajib diisi!")
+      return
+    }
+
+    try {
+      const payload = {
+        ...formData,
+        nominal: parseFloat(formData.nominal)
+      }
+
+      const response = await fetch("http://localhost:8080/api/v1/pembayaran", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+
+      if (response.ok) {
+        alert("Data Pembayaran Berhasil Disimpan!")
+        onSuccess()
+      } else {
+        alert("Gagal menyimpan data.")
+      }
+    } catch (error) {
+      console.error(error)
+      alert("Terjadi kesalahan jaringan.")
+    }
   }
 
   return (
@@ -45,16 +74,15 @@ export function ModalPembayaran({ isOpen, onClose }: ModalPembayaranProps) {
         </div>
 
         <div className="flex flex-col gap-4">
-          
           <div className="flex flex-col gap-1.5 w-full">
             <label className="text-[#1A1A1A] font-bold text-[14px] ml-1">Pilih Customer</label>
             <select 
-              value={formData.customerId}
-              onChange={(e) => setFormData({...formData, customerId: e.target.value})}
+              value={formData.customer_id}
+              onChange={(e) => setFormData({...formData, customer_id: e.target.value})}
               className="w-full h-[52px] bg-white border border-gray-300 rounded-[14px] px-4 text-[14px] font-medium outline-none focus:ring-2 focus:ring-[#2F56A6] appearance-none"
             >
               <option value="" disabled>Pilih nama customer...</option>
-              {mockCustomers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
 
@@ -64,7 +92,7 @@ export function ModalPembayaran({ isOpen, onClose }: ModalPembayaranProps) {
               type="date"
               value={formData.tanggal}
               onChange={(e) => setFormData({...formData, tanggal: e.target.value})}
-              className="w-full h-[52px] bg-white border border-gray-300 rounded-[14px] px-4 text-[14px] font-medium outline-none focus:ring-2 focus:ring-[#2F56A6] uppercase"
+              className="w-full h-[52px] bg-white border border-gray-300 rounded-[14px] px-4 text-[14px] font-medium outline-none focus:ring-2 focus:ring-[#2F56A6] uppercase cursor-pointer"
             />
           </div>
 
@@ -102,7 +130,6 @@ export function ModalPembayaran({ isOpen, onClose }: ModalPembayaranProps) {
               className="w-full min-h-[80px] bg-white border border-gray-300 rounded-[14px] p-4 text-[14px] font-medium outline-none focus:ring-2 focus:ring-[#2F56A6] resize-none"
             />
           </div>
-
         </div>
 
         <div className="flex justify-between items-center mt-8">

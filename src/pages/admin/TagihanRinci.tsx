@@ -59,6 +59,38 @@ export default function TagihanRinci() {
     window.open(exportUrl, "_blank");
   }
 
+  let processedInvoice: any[] = [];
+  let nomorUrut = 1;
+
+  for (let i = 0; i < detailInvoice.length; i++) {
+    const current = detailInvoice[i];
+    const prev = i > 0 ? detailInvoice[i - 1] : null;
+    const next = i < detailInvoice.length - 1 ? detailInvoice[i + 1] : null;
+
+    let isFirst = false;
+    if (!prev || current.tgl !== prev.tgl || current.merk !== prev.merk || current.kode_po !== prev.kode_po) {
+      isFirst = true;
+    }
+
+    let isLast = false;
+    if (!next || current.tgl !== next.tgl || current.merk !== next.merk || current.kode_po !== next.kode_po) {
+      isLast = true;
+    }
+
+    processedInvoice.push({
+      ...current,
+      noDisplay: isFirst ? nomorUrut++ : "",
+      tglDisplay: isFirst ? current.tgl : "",
+    });
+
+    if (isLast) {
+      const textMerkPo = [current.merk, current.kode_po].filter(Boolean).join(" ");
+      if (textMerkPo) {
+        processedInvoice.push({ highlight: textMerkPo });
+      }
+    }
+  }
+
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
       <AdminNav />
@@ -188,23 +220,21 @@ export default function TagihanRinci() {
                   </tr>
                 </thead>
                 <tbody>
-                  {detailInvoice.map((row, i) => {
+                  {processedInvoice.map((row, i) => {
                     if (row.highlight) {
                       return (
-                        <tr key={i} className="bg-[#FDE2A6]">
-                          <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">-</td>
-                          <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">-</td>
-                          <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">-</td>
-                          <td colSpan={2} className="border border-black p-2.5 text-[13px] font-bold text-center tracking-widest text-gray-900">{row.highlight}</td>
-                          <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">-</td>
-                          <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">-</td>
+                        <tr key={`highlight-${i}`} className="bg-white">
+                          <td className="border border-black p-2.5 text-[13px]"></td>
+                          <td className="border border-black p-2.5 text-[14px] font-bold text-center text-[#1A1A1A]">{row.highlight}</td>
+                          <td colSpan={5} className="border border-black p-2.5 text-[13px]"></td>
                         </tr>
                       )
                     }
+
                     return (
                       <tr key={i} className="hover:bg-gray-50 transition-colors">
-                        <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">{row.no}</td>
-                        <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">{row.tgl}</td>
+                        <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">{row.noDisplay}</td>
+                        <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">{row.tglDisplay}</td>
                         <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">{row.qty}</td>
                         <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">{row.item}</td>
                         <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">{row.trt}</td>
@@ -217,7 +247,8 @@ export default function TagihanRinci() {
                       </tr>
                     )
                   })}
-                  {detailInvoice.length === 0 && (
+                  
+                  {processedInvoice.length === 0 && (
                     <tr>
                       <td colSpan={7} className="border border-black py-8 text-center text-gray-500 font-medium">
                         Tidak ada data rincian tagihan untuk customer ini pada bulan {selectedBulan}.
