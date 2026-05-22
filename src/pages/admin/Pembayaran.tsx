@@ -16,9 +16,10 @@ export default function PembayaranAdmin() {
     try {
       const response = await fetch(`http://localhost:8080/api/v1/pembayaran?bulan=${selectedBulan}`)
       const result = await response.json()
-      if (response.ok && result.data) {
-        setPembayaranList(result.data)
-        setSummary(result.summary)
+      
+      if (response.ok) {
+        setPembayaranList(result.data || [])
+        setSummary(result.summary || { total_diterima: 0, total_transaksi: 0 })
       }
     } catch (error) {
       console.error("Gagal mengambil data pembayaran:", error)
@@ -164,7 +165,7 @@ export default function PembayaranAdmin() {
                     ))}
                     {filteredList.length === 0 && (
                       <tr>
-                        <td colSpan={7} className="px-5 py-10 text-center text-gray-500 font-medium">Tidak ada data pembayaran.</td>
+                        <td colSpan={7} className="px-5 py-10 text-center text-gray-500 font-medium">Tidak ada data pembayaran pada bulan ini.</td>
                       </tr>
                     )}
                   </tbody>
