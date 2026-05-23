@@ -1,5 +1,6 @@
-import { User, ChevronDown, Search, Download, Calendar } from "lucide-react"
+import { Search, Download, Calendar } from "lucide-react"
 import { AdminNav } from "@/components/AdminNav"
+import { AdminHeader } from "@/components/AdminHeader"
 import { useNavigate } from "@tanstack/react-router"
 import { useState, useEffect } from "react"
 
@@ -64,33 +65,21 @@ export default function TagihanAdmin() {
       <AdminNav />
 
       <div className="flex-1 flex flex-col md:ml-[260px] w-full relative">
-        <header className="hidden md:flex h-20 bg-white border-b border-gray-200 items-center justify-end px-8 sticky top-0 z-30">
-          <div className="flex items-center gap-4 cursor-pointer hover:bg-gray-50 py-2 px-3 rounded-xl transition-colors">
-            <div className="flex flex-col text-right">
-              <p className="font-extrabold text-[15px] text-[#1A1A1A]">Admin PL</p>
-              <p className="text-[12px] text-gray-500">fahmiprismaputradani@gmail.com</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-11 h-11 rounded-full border-[2.5px] border-[#1A1A1A] flex items-center justify-center">
-                <User size={22} />
-              </div>
-              <ChevronDown size={16} className="text-gray-400" />
-            </div>
-          </div>
-        </header>
+        
+        <AdminHeader />
 
         <div className="px-6 pt-24 md:pt-10 md:px-10 max-w-[1200px] mx-auto w-full pb-10">
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
-            <h1 className="text-[28px] font-extrabold">Tagihan Customer</h1>
+            <h1 className="text-[28px] font-extrabold text-[#1A1A1A] tracking-tight">Tagihan Customer</h1>
 
             <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-              <div className="flex items-center bg-white border border-gray-300 rounded-xl h-[44px] px-3 w-full sm:w-[260px]">
+              <div className="flex items-center bg-white border border-gray-300 rounded-xl h-[44px] px-3 w-full sm:w-[260px] focus-within:ring-1 focus-within:ring-[#4285F4] focus-within:border-[#4285F4] transition-all shadow-sm">
                 <Search size={18} className="text-gray-400" />
-                <input type="text" placeholder="Cari customer..." className="flex-1 px-2 text-sm outline-none bg-transparent" />
+                <input type="text" placeholder="Cari customer..." className="flex-1 px-2 text-[14px] font-medium text-gray-700 outline-none bg-transparent" />
               </div>
 
-              <button onClick={handleExportGeneral} className="h-[44px] bg-[#4285F4] text-white px-4 rounded-xl flex items-center gap-2">
-                <Download size={16} /> Export
+              <button onClick={handleExportGeneral} className="h-[44px] bg-[#4285F4] hover:bg-[#3367D6] text-white px-5 rounded-xl flex items-center justify-center gap-2 font-bold text-[14px] shadow-sm transition-all active:scale-95">
+                <Download size={18} strokeWidth={2.5} /> Export
               </button>
             </div>
           </div>
@@ -102,7 +91,7 @@ export default function TagihanAdmin() {
                   <select 
                     onChange={handleCustomerSelect}
                     defaultValue=""
-                    className="h-[40px] w-[140px] sm:w-[160px] bg-white border border-gray-400 rounded-[8px] px-3 text-[14px] font-medium text-[#1A1A1A] outline-none cursor-pointer hover:border-[#4285F4] transition-colors focus:border-[#4285F4] focus:ring-1 focus:ring-[#4285F4]"
+                    className="h-[44px] w-[140px] sm:w-[160px] bg-white border border-gray-300 rounded-[10px] px-3 text-[14px] font-medium text-[#1A1A1A] outline-none cursor-pointer hover:border-[#4285F4] transition-colors focus:border-[#4285F4] focus:ring-1 focus:ring-[#4285F4] shadow-sm"
                   >
                     <option value="">Pilih Customer</option>
                     {customers.map((c: any) => (
@@ -117,22 +106,22 @@ export default function TagihanAdmin() {
                     <select 
                       value={selectedBulan}
                       onChange={(e) => setSelectedBulan(e.target.value)}
-                      className="h-[40px] w-[140px] sm:w-[160px] bg-white border border-gray-400 rounded-[8px] pl-3 pr-10 text-[14px] font-medium text-[#1A1A1A] outline-none cursor-pointer hover:border-[#4285F4] transition-colors appearance-none focus:border-[#4285F4] focus:ring-1 focus:ring-[#4285F4]"
+                      className="h-[44px] w-[140px] sm:w-[160px] bg-white border border-gray-300 rounded-[10px] pl-3 pr-10 text-[14px] font-medium text-[#1A1A1A] outline-none cursor-pointer hover:border-[#4285F4] transition-colors appearance-none focus:border-[#4285F4] focus:ring-1 focus:ring-[#4285F4] shadow-sm"
                     >
                       <option value="">Semua Bulan</option>
                       {["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"].map(b => (
                         <option key={b} value={b}>{b}</option>
                       ))}
                     </select>
-                    <Calendar size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 pointer-events-none" />
+                    <Calendar size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
                   </div>
                 </div>
               </div>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+          <div className="bg-white rounded-[20px] shadow-sm border border-gray-200 overflow-hidden">
+            <div className="overflow-x-auto [&::-webkit-scrollbar]:h-[8px] [&::-webkit-scrollbar-thumb]:bg-gray-300">
+              <table className="w-full text-sm min-w-[800px]">
                 <thead>
                   <tr className="bg-gradient-to-r from-gray-50 to-gray-100 border-b-2 border-gray-200">
                     <th className="px-5 py-4 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">No</th>
@@ -157,27 +146,27 @@ export default function TagihanAdmin() {
                     rows.map((row, i) => (
                       <tr 
                         key={row.no} 
-                        className={`border-b border-gray-100 transition-colors duration-150 hover:bg-blue-50/30 ${i % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}`}
+                        className="border-b border-gray-100 transition-colors duration-150 hover:bg-blue-50/30 bg-white"
                       >
-                        <td className="px-5 py-3.5 text-center text-gray-700 font-medium">{row.no}</td>
-                        <td className="px-5 py-3.5 text-left font-semibold text-gray-800">{row.customer}</td>
-                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.jan}</td>
-                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.feb}</td>
-                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.mar}</td>
-                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.apr}</td>
-                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.may}</td>
-                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.jun}</td>
-                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.jul}</td>
-                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.aug}</td>
-                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.sep}</td>
-                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.oct}</td>
-                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.nov}</td>
-                        <td className="px-5 py-3.5 text-right font-mono text-gray-700">Rp {row.dec}</td>
+                        <td className="px-5 py-4 text-center text-gray-700 font-medium">{row.no}</td>
+                        <td className="px-5 py-4 text-left font-bold text-[#1A1A1A]">{row.customer}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.jan}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.feb}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.mar}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.apr}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.may}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.jun}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.jul}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.aug}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.sep}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.oct}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.nov}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.dec}</td>
                       </tr>
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={14} className="px-5 py-8 text-center text-gray-500 font-medium">
+                      <td colSpan={14} className="px-5 py-10 text-center text-gray-500 font-medium">
                         Belum ada data tagihan.
                       </td>
                     </tr>

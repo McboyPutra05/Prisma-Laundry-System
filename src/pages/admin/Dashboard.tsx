@@ -1,30 +1,25 @@
-import { User, Users, Receipt, Wallet, ClipboardList, ChevronDown } from "lucide-react"
+import { Users, Receipt, Wallet, ClipboardList } from "lucide-react"
 import { AdminNav } from "@/components/AdminNav"
+import { AdminHeader } from "@/components/AdminHeader"
 import { useState, useEffect } from "react"
 
 export default function AdminDashboard() {
-  // 1. State untuk menampung data TABEL dari API
   const [rows, setRows] = useState<any[]>([])
 
-  // 2. State untuk menampung data CARD SUMMARY
   const [summary, setSummary] = useState({
     totalCustomer: 0,
     jumlahPO: 0,
     totalTagihan: 0,
     pengeluaran: 0,
-    // Data persentase perbandingan dengan bulan lalu (Statik sementara)
     percentCustomer: "+0 %",
     percentPO: "+0 %",
     percentTagihan: "+0 %",
     percentPengeluaran: "+0 %"
   })
 
-  // 3. Mengambil data dari backend
   useEffect(() => {
-    // 🔥 Fungsi disatukan agar bisa dipanggil berulang (Auto-Refresh) 🔥
     const fetchDashboardData = async () => {
       try {
-        // --- A. Fetch Data Status Barang (Untuk Tabel & Summary PO) ---
         const resBarang = await fetch("http://localhost:8080/api/v1/status-barang", {
           headers: { "Content-Type": "application/json" }
         });
@@ -32,7 +27,6 @@ export default function AdminDashboard() {
 
         if (resBarang.ok && jsonBarang.data) {
           const formattedData = jsonBarang.data.map((item: any) => {
-            // Parsing keterangan cucian jika bentuknya JSON string
             let cucianText = item.jenis_cucian || "-";
             if (item.keterangan) {
               try {
@@ -58,38 +52,24 @@ export default function AdminDashboard() {
           });
           setRows(formattedData);
 
-          // Update Angka Summary Jumlah PO berdasarkan total data di database
           setSummary(prev => ({ ...prev, jumlahPO: jsonBarang.data.length }));
         }
 
-        // --- B. Fetch Data Customer (Untuk Summary Total Customer) ---
         const resCust = await fetch("http://localhost:8080/api/v1/customers");
         const jsonCust = await resCust.json();
 
         if (resCust.ok && jsonCust.data) {
-          // Update Angka Summary Customer berdasarkan total user di database
           setSummary(prev => ({ ...prev, totalCustomer: jsonCust.data.length }));
         }
-
-        /* Catatan: Untuk Total Tagihan & Pengeluaran, nilainya dibiarkan default 0 dulu 
-          sampai API / tagihan / pengeluaran Golang-nya siap. 
-          Nantinya tinggal tambahkan "fetch" ke endpoint tersebut di sini.
-        */
-
       } catch (error) {
         console.error("Gagal mengambil data dashboard admin:", error);
       }
     };
-
-    // Panggil pertama kali saat halaman dimuat
     fetchDashboardData();
 
-    // 🔥 FITUR AUTO-REFRESH: Tarik data terbaru dari DB setiap 10 detik 🔥
     const intervalId = setInterval(() => {
       fetchDashboardData();
     }, 10000); 
-
-    // Bersihkan interval saat berpindah halaman agar tidak memory leak
     return () => clearInterval(intervalId);
   }, []);
 
@@ -103,8 +83,7 @@ export default function AdminDashboard() {
         return { bg: "bg-[#EAEAEA]", text: "text-[#666666]", dot: "bg-[#777777]" }
     }
   }
-
-  // Helper untuk format Rupiah
+  
   const formatRupiah = (angka: number) => {
     return new Intl.NumberFormat("id-ID", {
       style: "currency",
@@ -118,23 +97,10 @@ export default function AdminDashboard() {
       <AdminNav />
 
       <div className="flex-1 flex flex-col md:ml-[260px] w-full relative">
-        <header className="hidden md:flex h-20 bg-white border-b border-gray-200 items-center justify-end px-8 sticky top-0 z-30">
-          <div className="flex items-center gap-4 cursor-pointer hover:bg-gray-50 py-2 px-3 rounded-xl transition-colors">
-            <div className="flex flex-col text-right">
-              <p className="font-extrabold text-[15px] text-[#1A1A1A] leading-tight">Admin PL</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-11 h-11 rounded-full border-[2.5px] border-[#1A1A1A] flex items-center justify-center bg-transparent">
-                <User size={22} className="text-[#1A1A1A]" strokeWidth={2.5} />
-              </div>
-              <ChevronDown size={16} className="text-gray-400" strokeWidth={3} />
-            </div>
-          </div>
-        </header>
-
-        <div className="px-6 pt-24 md:pt-8 md:px-8 max-w-7xl mx-auto w-full pb-10">
+        <AdminHeader />
+        <div className="px-4 sm:px-6 md:px-10 pt-24 md:pt-8 pb-12 w-full max-w-[1200px] mx-auto flex-1 relative">
           
-          <h1 className="text-[26px] md:text-[32px] font-bold text-[#1A1A1A] mb-8 tracking-tight">
+          <h1 className="text-[28px] md:text-[32px] font-extrabold text-[#1A1A1A] mb-8 tracking-tight">
             Admin Dashboard
           </h1>
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
-import { Search, Plus, User, ChevronDown, Wallet, CreditCard, Calendar, CheckCircle2 } from "lucide-react"
+import { Search, Plus, Wallet, CreditCard, Calendar, CheckCircle2 } from "lucide-react"
 import { AdminNav } from "@/components/AdminNav"
+import { AdminHeader } from "@/components/AdminHeader"
 import { ModalPembayaran } from "@/components/modals/admin/ModalPembayaran"
 
 export default function PembayaranAdmin() {
@@ -43,21 +44,7 @@ export default function PembayaranAdmin() {
       <AdminNav />
 
       <div className="flex-1 flex flex-col md:ml-[260px] w-full relative">
-        <header className="hidden md:flex h-20 bg-white border-b border-gray-200 items-center justify-end px-8 sticky top-0 z-30 shadow-sm">
-          <div className="flex items-center gap-4 cursor-pointer hover:bg-gray-50 py-2 px-3 rounded-xl transition-colors">
-            <div className="flex flex-col text-right">
-              <p className="font-extrabold text-[15px] text-[#1A1A1A]">Admin PL</p>
-              <p className="text-[12px] font-medium text-gray-500 mt-0.5">fahmiprismaputradani@gmail.com</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-11 h-11 rounded-full border-[2.5px] border-[#1A1A1A] flex items-center justify-center bg-transparent">
-                <User size={22} className="text-[#1A1A1A]" strokeWidth={2.5} />
-              </div>
-              <ChevronDown size={16} className="text-gray-400" strokeWidth={3} />
-            </div>
-          </div>
-        </header>
-
+        <AdminHeader />
         <div className="px-4 sm:px-6 md:px-10 pt-24 md:pt-8 pb-12 w-full max-w-[1200px] mx-auto flex-1 relative">
           
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
@@ -96,7 +83,7 @@ export default function PembayaranAdmin() {
             </div>
 
             <div className="flex flex-col lg:flex-row justify-between items-end gap-4 mb-6">
-              <div className="flex items-center border-[2px] border-[#4285F4] rounded-[12px] overflow-hidden bg-white h-[48px] w-full lg:w-[320px]">
+              <div className="flex items-center border-[2px] border-[#4285F4] rounded-[12px] overflow-hidden bg-white h-[48px] w-full lg:w-[320px] focus-within:ring-1 focus-within:ring-[#4285F4] shadow-sm transition-all">
                 <div className="bg-[#4285F4] h-full w-[48px] flex items-center justify-center text-white flex-shrink-0">
                   <Search size={20} strokeWidth={2.5}/>
                 </div>
@@ -105,7 +92,7 @@ export default function PembayaranAdmin() {
                   value={searchName}
                   onChange={(e) => setSearchName(e.target.value)}
                   placeholder="Cari nama customer..." 
-                  className="flex-1 h-full px-3 text-[14px] font-medium text-gray-700 outline-none" 
+                  className="flex-1 h-full px-3 text-[14px] font-medium text-gray-700 outline-none bg-transparent" 
                 />
               </div>
 
@@ -116,7 +103,7 @@ export default function PembayaranAdmin() {
                     <select 
                       value={selectedBulan}
                       onChange={(e) => setSelectedBulan(e.target.value)}
-                      className="h-full w-full sm:w-[180px] bg-white border border-gray-300 rounded-[10px] pl-3 pr-10 text-[14px] font-medium appearance-none outline-none cursor-pointer hover:border-[#4285F4] focus:ring-1 focus:ring-[#4285F4]"
+                      className="h-full w-full sm:w-[180px] bg-white border border-gray-300 rounded-[10px] pl-3 pr-10 text-[14px] font-medium appearance-none outline-none cursor-pointer hover:border-[#4285F4] focus:ring-1 focus:ring-[#4285F4] focus:border-[#4285F4] shadow-sm transition-colors text-[#1A1A1A]"
                     >
                       {["Semua", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"].map(b => (
                         <option key={b} value={b === "Semua" ? "" : b}>{b}</option>

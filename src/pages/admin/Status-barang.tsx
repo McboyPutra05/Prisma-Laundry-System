@@ -1,5 +1,6 @@
-import { Search, Plus, User, ChevronDown } from "lucide-react"
+import { Search, Plus } from "lucide-react"
 import { AdminNav } from "@/components/AdminNav"
+import { AdminHeader } from "@/components/AdminHeader"
 import { useState, useEffect } from "react"
 import { ModalTambahBarang } from "@/components/modals/admin/ModalTambahBarang"
 
@@ -11,7 +12,6 @@ export default function StatusBarangAdmin() {
   const [selectedCustomer, setSelectedCustomer] = useState("")
   const [selectedStatus, setSelectedStatus] = useState("")
 
-  // Fetch Data Status Barang
   const fetchStatusBarang = async () => {
     try {
       const response = await fetch("http://localhost:8080/api/v1/status-barang", {
@@ -66,7 +66,6 @@ export default function StatusBarangAdmin() {
     }
   }
 
-  // 🔥 3. Logika Filter Data Tabel
   const filteredRows = rows.filter((row) => {
     const matchSearch = 
       row.customer.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -75,7 +74,6 @@ export default function StatusBarangAdmin() {
       
     const matchCustomer = selectedCustomer === "" || row.customer === selectedCustomer;
     
-    // Sesuaikan value dropdown dengan text status asli
     let targetStatus = selectedStatus;
     if (selectedStatus === "belum") targetStatus = "Belum diproses";
     if (selectedStatus === "sedang") targetStatus = "Sedang diproses";
@@ -91,26 +89,13 @@ export default function StatusBarangAdmin() {
       <AdminNav />
 
       <div className="flex-1 flex flex-col md:ml-[260px] w-full relative">
-        <header className="hidden md:flex h-20 bg-white border-b border-gray-200 items-center justify-end px-8 sticky top-0 z-30">
-          <div className="flex items-center gap-4 cursor-pointer hover:bg-gray-50 py-2 px-3 rounded-xl transition-colors">
-            <div className="flex flex-col text-right">
-              <p className="font-extrabold text-[15px] text-[#1A1A1A] leading-tight">Admin PL</p>
-              <p className="text-[12px] font-medium text-gray-500 mt-0.5 tracking-wide">fahmiprismaputradani@gmail.com</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-11 h-11 rounded-full border-[2.5px] border-[#1A1A1A] flex items-center justify-center bg-transparent">
-                <User size={22} className="text-[#1A1A1A]" strokeWidth={2.5} />
-              </div>
-              <ChevronDown size={16} className="text-gray-400" strokeWidth={3} />
-            </div>
-          </div>
-        </header>
-
-        <div className="px-6 pt-24 md:pt-8 md:px-8 max-w-7xl mx-auto w-full pb-10">
+        <AdminHeader />
+        <div className="px-4 sm:px-6 md:px-10 pt-24 md:pt-8 pb-12 w-full max-w-[1200px] mx-auto flex-1 relative">
           
-          <h1 className="text-[26px] md:text-[32px] font-extrabold text-[#1A1A1A] mb-8 tracking-tight">
+          <h1 className="text-[28px] md:text-[32px] font-extrabold text-[#1A1A1A] mb-6 md:mb-8 tracking-tight">
             Status Barang
           </h1>
+          
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div className="relative w-full md:w-[320px]">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={18} strokeWidth={2.5}/>
@@ -130,15 +115,13 @@ export default function StatusBarangAdmin() {
               <Plus size={18} strokeWidth={2.5} />
               Tambah Barang
             </button>
-            
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 mb-6">
-            {/* Filter Customer (Dinamis dari API) */}
             <select 
               value={selectedCustomer}
               onChange={(e) => setSelectedCustomer(e.target.value)}
-              className="h-[42px] bg-white border border-gray-200 rounded-[10px] px-4 text-[13px] font-bold text-[#1A1A1A] outline-none cursor-pointer hover:border-blue-400 transition-colors shadow-sm focus:ring-2 focus:ring-[#2F56A6]"
+              className="h-[44px] bg-white border border-gray-200 rounded-[10px] px-4 text-[13px] font-bold text-[#1A1A1A] outline-none cursor-pointer hover:border-blue-400 transition-colors shadow-sm focus:ring-2 focus:ring-[#2F56A6]"
             >
               <option value="">Semua Customer</option>
               {customers.map((c: any, idx: number) => (
@@ -150,7 +133,7 @@ export default function StatusBarangAdmin() {
             <select 
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="h-[42px] bg-white border border-gray-200 rounded-[10px] px-4 text-[13px] font-bold text-[#1A1A1A] outline-none cursor-pointer hover:border-blue-400 transition-colors shadow-sm focus:ring-2 focus:ring-[#2F56A6]"
+              className="h-[44px] bg-white border border-gray-200 rounded-[10px] px-4 text-[13px] font-bold text-[#1A1A1A] outline-none cursor-pointer hover:border-blue-400 transition-colors shadow-sm focus:ring-2 focus:ring-[#2F56A6]"
             >
               <option value="">Semua Status</option>
               <option value="belum">Belum diproses</option>

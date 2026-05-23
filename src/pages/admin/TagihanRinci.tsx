@@ -1,5 +1,6 @@
-import { Search, Download, Calendar, User, ChevronDown, Receipt, FileText, Package, Plus } from "lucide-react"
+import { Search, Download, Calendar, Receipt, FileText, Package, Plus } from "lucide-react"
 import { AdminNav } from "@/components/AdminNav"
+import { AdminHeader } from "@/components/AdminHeader"
 import { useParams, useNavigate } from "@tanstack/react-router"
 import { useState, useEffect } from "react"
 import { ModalTagihan } from "@/components/modals/admin/ModalTagihan" 
@@ -83,11 +84,12 @@ export default function TagihanRinci() {
       tglDisplay: isFirst ? current.tgl : "",
     });
 
-    if (isLast) {
-      const textMerkPo = [current.merk, current.kode_po].filter(Boolean).join(" ");
-      if (textMerkPo) {
-        processedInvoice.push({ highlight: textMerkPo });
-      }
+    if (isLast && (current.merk || current.kode_po)) {
+      processedInvoice.push({ 
+        isFooter: true, 
+        merk: current.merk, 
+        kode_po: current.kode_po 
+      });
     }
   }
 
@@ -95,21 +97,7 @@ export default function TagihanRinci() {
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
       <AdminNav />
       <div className="flex-1 flex flex-col md:ml-[260px] w-full min-h-screen relative">
-        
-        <header className="hidden md:flex h-20 bg-white border-b border-gray-200 items-center justify-end px-8 sticky top-0 z-30 shadow-sm">
-          <div className="flex items-center gap-4 cursor-pointer hover:bg-gray-50 py-2 px-3 rounded-xl transition-colors">
-            <div className="flex flex-col text-right">
-              <p className="font-extrabold text-[15px] text-[#1A1A1A] leading-tight">Admin PL</p>
-              <p className="text-[12px] font-medium text-gray-500 mt-0.5 tracking-wide">fahmiprismaputradani@gmail.com</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-11 h-11 rounded-full border-[2.5px] border-[#1A1A1A] flex items-center justify-center bg-transparent">
-                <User size={22} className="text-[#1A1A1A]" strokeWidth={2.5} />
-              </div>
-              <ChevronDown size={16} className="text-gray-400" strokeWidth={3} />
-            </div>
-          </div>
-        </header>
+        <AdminHeader />
 
         <div className="px-4 sm:px-6 md:px-10 pt-24 md:pt-8 pb-12 w-full max-w-[1400px] mx-auto flex-1 relative">
           
@@ -221,12 +209,15 @@ export default function TagihanRinci() {
                 </thead>
                 <tbody>
                   {processedInvoice.map((row, i) => {
-                    if (row.highlight) {
+                    // 🔥 RENDER BARIS PENUTUP (FOOTER GRUP)
+                    if (row.isFooter) {
                       return (
-                        <tr key={`highlight-${i}`} className="bg-white">
+                        <tr key={`footer-${i}`} className="bg-white">
                           <td className="border border-black p-2.5 text-[13px]"></td>
-                          <td className="border border-black p-2.5 text-[14px] font-bold text-center text-[#1A1A1A]">{row.highlight}</td>
-                          <td colSpan={5} className="border border-black p-2.5 text-[13px]"></td>
+                          <td className="border border-black p-2.5 text-[14px] font-bold text-center text-[#1A1A1A]">{row.kode_po}</td>
+                          <td className="border border-black p-2.5 text-[13px]"></td>
+                          <td className="border border-black p-2.5 text-[14px] font-bold text-center text-[#1A1A1A]">{row.merk}</td>
+                          <td colSpan={3} className="border border-black p-2.5 text-[13px]"></td>
                         </tr>
                       )
                     }
@@ -247,7 +238,6 @@ export default function TagihanRinci() {
                       </tr>
                     )
                   })}
-                  
                   {processedInvoice.length === 0 && (
                     <tr>
                       <td colSpan={7} className="border border-black py-8 text-center text-gray-500 font-medium">
