@@ -1,47 +1,59 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { ChevronLeft, Calendar, ChevronDown, Wallet, Clock, CheckCircle2, AlertCircle } from "lucide-react"
-import { createFileRoute } from '@tanstack/react-router'
-
 
 export default function RiwayatKasbonCustomer() {
-  const allKasbon = [
-    { id: 1, date: "15 Feb 2026", amount: "Rp 500.000", desc: "Tambahan bahan baku", status: "Belum Lunas", month: "Februari", year: "2026" },
-    { id: 2, date: "02 Feb 2026", amount: "Rp 1.500.000", desc: "Kasbon operasional mendesak", status: "Belum Lunas", month: "Februari", year: "2026" },
-    { id: 3, date: "20 Jan 2026", amount: "Rp 300.000", desc: "Biaya transport pengiriman", status: "Lunas", month: "Januari", year: "2026" },
-    { id: 4, date: "10 Jan 2026", amount: "Rp 750.000", desc: "Kasbon awal tahun", status: "Lunas", month: "Januari", year: "2026" },
-    { id: 5, date: "15 Des 2025", amount: "Rp 2.000.000", desc: "Pinjaman akhir tahun", status: "Lunas", month: "Desember", year: "2025" },
-  ]
+  // ⚠️ PENTING: Pastikan ID ini sesuai dengan ID Bp. Udin di database tabel 'users'
+  // Nanti ini harus diganti jadi dinamis dari token/session login user
+  const customerId = "1"
 
-  const [selectedMonth, setSelectedMonth] = useState("Februari")
-  const [selectedYear, setSelectedYear] = useState("2026")
+  const [riwayatData, setRiwayatData] = useState<any[]>([])
+  
+  const [selectedMonth, setSelectedMonth] = useState("Semua Bulan")
+  // 🔥 REVISI: Default diubah ke "Semua Tahun" agar semua riwayat langsung muncul
+  const [selectedYear, setSelectedYear] = useState("Semua Tahun")
 
   const months = ["Semua Bulan", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
-  const years = ["2026", "2025", "2024"]
+  // 🔥 REVISI: Tambahkan opsi "Semua Tahun" di dropdown
+  const years = ["Semua Tahun", "2026", "2025", "2024"]
 
-  // 3. Logic Filtering
-  const filteredKasbon = allKasbon.filter(item => {
-    const matchYear = item.year === selectedYear
+  // Mengambil data dari Backend
+  useEffect(() => {
+    const fetchRiwayat = async () => {
+      try {
+        const response = await fetch(`http://localhost:8080/api/v1/pembayaran/customer/${customerId}`)
+        const result = await response.json()
+
+        if (response.ok && result.data) {
+          setRiwayatData(result.data)
+        }
+      } catch (error) {
+        console.error("Gagal mengambil riwayat pembayaran:", error)
+      }
+    }
+
+    fetchRiwayat()
+  }, [])
+  const filteredRiwayat = riwayatData.filter(item => {
+    const matchYear = selectedYear === "Semua Tahun" || item.year === selectedYear
     const matchMonth = selectedMonth === "Semua Bulan" || item.month === selectedMonth
     return matchYear && matchMonth
   })
+  const totalPembayaran = filteredRiwayat.reduce((sum, item) => sum + item.amount, 0)
 
-  // Helper Warna Status
+  const formatRupiah = (angka: number) => {
+    return new Intl.NumberFormat("id-ID").format(angka)
+  }
+
   const getStatusStyle = (status: string) => {
-    if (status === "Lunas") return { bg: "bg-[#E3F2D9]", text: "text-[#059669]", icon: <CheckCircle2 size={14} className="text-[#059669]" strokeWidth={3} /> }
+    if (status === "Verified") return { bg: "bg-[#E3F2D9]", text: "text-[#059669]", icon: <CheckCircle2 size={14} className="text-[#059669]" strokeWidth={3} /> }
     return { bg: "bg-[#FDE8E8]", text: "text-[#E02424]", icon: <AlertCircle size={14} className="text-[#E02424]" strokeWidth={3} /> }
   }
 
   return (
-    // Karena tidak ada sidebar, kita jadikan layarnya full center di Desktop
     <div className="min-h-screen bg-[#FFFFFF] md:bg-[#F4F6FA] flex flex-col font-sans">
       
       <div className="flex-1 flex flex-col w-full relative">
-        {/* Di desktop, kita buat max-width lebih kecil (max-w-3xl) agar seperti panel HP raksasa yang fokus */}
         <div className="w-full max-w-3xl mx-auto md:bg-white md:shadow-xl md:my-10 md:rounded-[32px] md:overflow-hidden md:border md:border-gray-100">
-          
-          {/* =========================================
-              HEADER (HANYA BACK BUTTON & JUDUL)
-          ========================================= */}
           <div className="flex items-center gap-4 px-6 pt-10 pb-6 md:pt-8 bg-white z-10 sticky top-0">
             <button 
               onClick={() => window.history.back()} 
@@ -50,15 +62,13 @@ export default function RiwayatKasbonCustomer() {
               <ChevronLeft size={24} className="text-[#1A1A1A] mr-0.5" strokeWidth={2.5} />
             </button>
             <h1 className="text-[24px] md:text-[26px] font-extrabold text-[#1A1A1A] tracking-tight">
-              Riwayat Kasbon
+              Riwayat Pembayaran
             </h1>
           </div>
 
           <div className="px-6 pb-20 md:pb-10 bg-[#FFFFFF]">
             
-            {/* =========================================
-                TOTAL KASBON CARD (SUMMARY)
-            ========================================= */}
+            {/* TOTAL PEMBAYARAN CARD */}
             <div className="mb-6">
               <div className="rounded-[20px] p-6 text-white bg-[#1A1A1A] shadow-[0_8px_30px_rgba(0,0,0,0.15)] relative overflow-hidden">
                 <div className="absolute -right-6 -top-10 w-40 h-40 bg-white/5 rounded-full blur-2xl pointer-events-none" />
@@ -66,10 +76,10 @@ export default function RiwayatKasbonCustomer() {
                 <div className="relative z-10 flex justify-between items-center">
                   <div className="flex flex-col">
                     <p className="text-[14px] font-medium text-white/70 mb-1">
-                      Total Kasbon {selectedMonth !== "Semua Bulan" ? selectedMonth : ""} {selectedYear}
+                      Total {selectedMonth !== "Semua Bulan" ? selectedMonth : ""} {selectedYear !== "Semua Tahun" ? selectedYear : ""}
                     </p>
                     <h2 className="text-[30px] font-extrabold tracking-wide">
-                      {filteredKasbon.length > 0 ? "Rp 2.000.000" : "Rp 0"}
+                      Rp {formatRupiah(totalPembayaran)}
                     </h2>
                   </div>
                   <div className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center backdrop-blur-sm">
@@ -79,9 +89,7 @@ export default function RiwayatKasbonCustomer() {
               </div>
             </div>
 
-            {/* =========================================
-                FILTER BULAN & TAHUN (NATIVE SELECT)
-            ========================================= */}
+            {/* FILTER BULAN & TAHUN */}
             <div className="grid grid-cols-2 gap-3 mb-8">
               <div className="flex flex-col gap-1.5">
                 <span className="text-[14px] font-bold text-[#1A1A1A]">Bulan</span>
@@ -112,31 +120,29 @@ export default function RiwayatKasbonCustomer() {
               </div>
             </div>
 
-            {/* =========================================
-                LIST DATA KASBON
-            ========================================= */}
+            {/* LIST DATA PEMBAYARAN */}
             <div>
               <h2 className="text-[18px] font-bold text-[#1A1A1A] mb-4">
-                Rincian Kasbon
+                Rincian Pembayaran
               </h2>
 
               <div className="flex flex-col gap-4">
-                {filteredKasbon.length === 0 ? (
+                {filteredRiwayat.length === 0 ? (
                   <div className="text-center py-10 bg-gray-50 rounded-[24px] border border-dashed border-gray-300">
                     <p className="text-gray-500 font-medium text-[14px]">
-                      Tidak ada riwayat kasbon pada periode ini.
+                      Tidak ada riwayat pembayaran pada periode ini.
                     </p>
                   </div>
                 ) : (
-                  filteredKasbon.map((item) => {
+                  filteredRiwayat.map((item, index) => {
                     const style = getStatusStyle(item.status)
 
                     return (
                       <div 
-                        key={item.id} 
+                        key={index} 
                         className="bg-white rounded-[24px] p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] border border-gray-100 relative overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-300 hover:shadow-md transition-shadow cursor-default"
                       >
-                        <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${item.status === "Lunas" ? "bg-[#059669]" : "bg-[#E02424]"}`} />
+                        <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${item.status === "Verified" ? "bg-[#059669]" : "bg-[#E02424]"}`} />
 
                         <div className="flex justify-between items-start">
                           <div className="flex gap-3.5">
@@ -144,7 +150,7 @@ export default function RiwayatKasbonCustomer() {
                               <Calendar size={18} className="text-[#2F56A6]" strokeWidth={2} />
                             </div>
                             <div className="flex flex-col">
-                              <span className="text-[#1A1A1A] font-extrabold text-[16px]">{item.amount}</span>
+                              <span className="text-[#1A1A1A] font-extrabold text-[16px]">Rp {formatRupiah(item.amount)}</span>
                               <span className="text-gray-500 font-medium text-[13px] mt-0.5">{item.desc}</span>
                             </div>
                           </div>
