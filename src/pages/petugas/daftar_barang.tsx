@@ -7,7 +7,6 @@ import { ModalDetailBarang } from "@/components/modals/petugas/ModalDetailBarang
 export default function DaftarBarangPetugas() {
   const [allItems, setAllItems] = useState<any[]>([])
 
-  // 🔥 Fetch Data dari API Golang agar sesuai dengan database asli 🔥
   const fetchDaftarBarang = useCallback(async () => {
     try {
       const response = await fetch("http://localhost:8080/api/v1/status-barang");
@@ -24,7 +23,6 @@ export default function DaftarBarangPetugas() {
 
           let uiStatus = item.status === "Diproses" ? "Sedang diproses" : item.status;
 
-          // Parsing keterangan JSON
           let parsedKeterangan = [];
           if (item.keterangan) {
             try {
@@ -184,7 +182,6 @@ export default function DaftarBarangPetugas() {
 
                       </div>
 
-                      {/* 🔥 CLASS ITEMS-END DIUBAH MENJADI ITEMS-START DI SINI 🔥 */}
                       <div className="grid grid-cols-3 mt-6 gap-2 items-start">
                         <div className="flex flex-col gap-1.5">
                           <span className="text-[#1A1A1A] font-bold text-[14px]">Customer</span>
@@ -237,11 +234,11 @@ export default function DaftarBarangPetugas() {
         <Plus size={28} className="text-[#2F56A6]" strokeWidth={3} />
       </button>
 
-      {/* Jika Modal Detail Barang butuh refresh data setelah ada update, bisa gunakan prop onSuccess={fetchDaftarBarang} */}
       <ModalDetailBarang 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
         itemData={selectedItem} 
+        onUpdateStatus={fetchDaftarBarang}
       />
 
     </div>

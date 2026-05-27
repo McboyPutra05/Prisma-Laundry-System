@@ -1,25 +1,48 @@
 import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { ClipboardList, CheckCircle2 } from "lucide-react"
+import { ClipboardList, CheckCircle2, PlayCircle } from "lucide-react"
 
 interface ModalDetailBarangProps {
   isOpen: boolean
   onClose: () => void
   itemData: any
+  onUpdateStatus?: () => void
 }
 
-export function ModalDetailBarang({ isOpen, onClose, itemData }: ModalDetailBarangProps) {
+export function ModalDetailBarang({ isOpen, onClose, itemData, onUpdateStatus }: ModalDetailBarangProps) {
   if (!itemData) return null;
-
-  // 🔥 Tarik data asli dari database yang sudah diparsing di halaman utama 🔥
   const rincianList = itemData.keteranganList || [];
+
+  const handleUpdateStatus = async (newStatus: string) => {
+    try {
+      const response = await fetch(`http://localhost:8080/api/v1/status-barang/${itemData.id}/status`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ status: newStatus })
+      });
+
+      if (response.ok) {
+        alert(`Status berhasil diubah menjadi ${newStatus}!`);
+        if (onUpdateStatus) onUpdateStatus();
+        onClose();
+      } else {
+        const errorData = await response.json();
+        alert(`Gagal mengubah status: ${errorData.error || "Server error"}`);
+      }
+    } catch (error) {
+      console.error("Terjadi kesalahan:", error);
+      alert("Gagal terhubung ke server.");
+    }
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="bg-[#F4F7FC] sm:max-w-[420px] max-h-[90vh] overflow-y-auto p-6 rounded-[32px] border-none shadow-2xl [&>button]:hidden">
         
-        {/* BADGE TITLE - Ganti icon jadi Clipboard (Catatan) */}
+        {/* BADGE TITLE */}
         <div className="flex justify-center -mt-2 mb-2">
           <div className="bg-[#2F56A6] text-white flex items-center gap-2.5 px-6 py-3 rounded-xl shadow-md">
             <ClipboardList size={20} strokeWidth={2.5} />
@@ -27,10 +50,7 @@ export function ModalDetailBarang({ isOpen, onClose, itemData }: ModalDetailBara
           </div>
         </div>
 
-        {/* FORM FIELDS (SEMUA READ-ONLY) */}
         <div className="flex flex-col gap-4 mt-2">
-          
-          {/* Customer */}
           <div className="flex flex-col gap-1.5">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Customer</label>
             <Input 
@@ -40,7 +60,6 @@ export function ModalDetailBarang({ isOpen, onClose, itemData }: ModalDetailBara
             />
           </div>
 
-          {/* Banyak PO & Kode PO */}
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Total PO</label>
@@ -60,9 +79,6 @@ export function ModalDetailBarang({ isOpen, onClose, itemData }: ModalDetailBara
             </div>
           </div>
 
-          {/* ==============================================
-              KETERANGAN CUCIAN (READ-ONLY LIST ASLI)
-          ============================================== */}
           <div className="flex flex-col gap-2 mt-1">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Rincian Pekerjaan</label>
             
@@ -81,27 +97,38 @@ export function ModalDetailBarang({ isOpen, onClose, itemData }: ModalDetailBara
               )}
             </div>
           </div>
-
         </div>
 
-        {/* BUTTONS - Petugas mungkin butuh tombol "Tandai Selesai" */}
-        <div className="flex justify-between items-center mt-8 pt-2">
+        <div className="flex flex-col gap-3 mt-8 pt-2">
+          {itemData.status !== "Selesai" && (
+            <div className="flex gap-3 w-full">
+              {itemData.status === "Belum diproses" && (
+                <Button 
+                  onClick={() => handleUpdateStatus("Diproses")}
+                  className="w-1/2 h-[52px] bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded-xl font-bold text-[15px] shadow-md transition-all active:scale-95 flex items-center gap-2"
+                >
+                  <PlayCircle size={18} strokeWidth={2.5} />
+                  Proses
+                </Button>
+              )}
+
+              {itemData.status === "Sedang diproses" && (
+                <Button 
+                  onClick={() => handleUpdateStatus("Selesai")}
+                  className="w-full h-[52px] bg-[#10B981] hover:bg-[#059669] text-white rounded-xl font-bold text-[15px] shadow-md transition-all active:scale-95 flex items-center gap-2"
+                >
+                  <CheckCircle2 size={18} strokeWidth={2.5} />
+                  Selesai
+                </Button>
+              )}
+            </div>
+          )}
+
           <Button 
             onClick={onClose}
-            className="w-[45%] h-[52px] bg-[#E3E3E3] hover:bg-[#D4D4D4] text-[#555555] rounded-full font-bold text-[15px] shadow-sm transition-all active:scale-95"
+            className="w-full h-[52px] bg-[#E3E3E3] hover:bg-[#D4D4D4] text-[#555555] rounded-xl font-bold text-[15px] shadow-sm transition-all active:scale-95"
           >
             Tutup
-          </Button>
-          <Button 
-            onClick={() => {
-              // Nantinya di sini kita bisa tambahkan logika untuk hit API ubah status jadi Selesai
-              console.log("Status diubah ke Selesai!")
-              onClose()
-            }}
-            className="w-[45%] h-[52px] bg-[#10B981] hover:bg-[#059669] text-white rounded-full font-bold text-[15px] shadow-md transition-all active:scale-95 flex items-center gap-2"
-          >
-            <CheckCircle2 size={18} strokeWidth={2.5} />
-            Selesai
           </Button>
         </div>
 
