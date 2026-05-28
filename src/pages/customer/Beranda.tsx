@@ -1,7 +1,8 @@
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
-import { Search, Bell, Settings, Clock, User, ChevronRight } from "lucide-react"
+import { Search, Settings, Clock, User, ChevronRight } from "lucide-react"
 import { CustomerNav } from "@/components/CustomerNav"
+import { NotificationBell } from "@/components/NotificationBell"
 import { useState, useEffect } from "react"
 
 export default function HomeCustomer() {
@@ -9,7 +10,6 @@ export default function HomeCustomer() {
   const [namaCustomer, setNamaCustomer] = useState<string>("Loading..."); 
 
   useEffect(() => {
-    // Ambil nama dari localStorage saat komponen dimuat
     const savedName = localStorage.getItem("userName");
     if (savedName) {
       setNamaCustomer(savedName);
@@ -31,7 +31,6 @@ export default function HomeCustomer() {
               year: 'numeric'
             });
 
-            // 🔥 PARSING KETERANGAN DARI JSON STRING DATABASE 🔥
             let parsedKeterangan = [];
             if (item.keterangan) {
               try {
@@ -40,8 +39,6 @@ export default function HomeCustomer() {
                 console.error("Gagal parsing keterangan JSON", e);
               }
             }
-
-            // Perbaikan tampilan nama status
             let uiStatus = item.status === "Diproses" ? "Sedang diproses" : item.status;
 
             return {
@@ -51,7 +48,7 @@ export default function HomeCustomer() {
               customer: item.customer_name,
               code: item.code,
               status: uiStatus || "Belum diproses",
-              keteranganList: parsedKeterangan // Data keterangan disisipkan ke sini
+              keteranganList: parsedKeterangan
             };
           });
           
@@ -67,7 +64,6 @@ export default function HomeCustomer() {
 
   const bgBlue = "#2F56A6"
 
-  // 🔥 Fungsi untuk warna badge status dinamis 🔥
   const getStatusStyle = (status: string) => {
     switch (status) {
       case "Belum diproses": return { bg: "bg-[#EAEAEA]", dot: "bg-[#777777]", text: "text-[#666666]" }
@@ -97,12 +93,12 @@ export default function HomeCustomer() {
             </div>
           </div>
 
-          <div className="flex gap-4 text-white items-center">
-            <div className="relative cursor-pointer hover:opacity-80 transition-opacity">
-              <Bell size={22} strokeWidth={1.5} />
-              <span className="absolute top-0 right-0.5 w-2.5 h-2.5 bg-red-500 rounded-full border-[1.5px] border-[#2F56A6]"></span>
+          <div className="flex gap-3 text-white items-center">
+            <NotificationBell />
+
+            <div className="p-2 hover:bg-white/10 rounded-full transition-colors cursor-pointer">
+              <Settings size={22} strokeWidth={1.5} />
             </div>
-            <Settings size={22} strokeWidth={1.5} className="cursor-pointer hover:opacity-80 transition-opacity" />
           </div>
         </div>
 
@@ -163,7 +159,6 @@ export default function HomeCustomer() {
                           <Clock size={13} strokeWidth={2.5} />
                           {item.date}
                         </div>
-                        {/* Status sudah dibuat dinamis */}
                         <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full ${statusStyle.bg}`}>
                           <div className={`w-1.5 h-1.5 rounded-full ${statusStyle.dot}`} />
                           <span className={`font-semibold text-[11px] ${statusStyle.text}`}>{item.status}</span>
@@ -190,7 +185,6 @@ export default function HomeCustomer() {
                       <div className="flex flex-col gap-1.5">
                         <span className="text-[#1A1A1A] font-bold text-[14px]">Keterangan</span>
                         
-                        {/* 🔥 MAPPING KETERANGAN DITAMPILKAN DI SINI 🔥 */}
                         <div className="flex flex-col gap-0.5 pl-0.5">
                           {validKeterangan.length > 0 ? (
                             validKeterangan.map((ket: any, i: number) => (
@@ -202,7 +196,6 @@ export default function HomeCustomer() {
                             <span className="text-[#2F56A6] text-[13px] font-bold">-</span>
                           )}
                         </div>
-
                       </div>
 
                     </div>
