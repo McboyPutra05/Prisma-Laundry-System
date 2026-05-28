@@ -4,20 +4,34 @@ import { useState, useEffect, useRef } from "react"
 import { Bell } from "lucide-react"
 
 export function NotificationBell() {
+  const customerId = "1"
+
   const [isOpen, setIsOpen] = useState(false)
   const [permission, setPermission] = useState<NotificationPermission>("default")
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  // Data dummy sementara (Nanti diganti dengan fetch ke API Golang)
-  const [notifications, setNotifications] = useState([
-    { id: 1, title: "Cucian Selesai! 🎉", message: "PO J-15 sudah selesai diproses.", is_read: false },
-    { id: 2, title: "Promo Spesial", message: "Diskon 10% untuk cuci bedcover bulan ini.", is_read: true }
-  ])
+  const [notifications, setNotifications] = useState<any[]>([])
 
-  // Hitung jumlah notif yang belum dibaca
+  const fetchNotifications = async () => {
+    try {
+      const response = await fetch(`http://localhost:8080/api/v1/notifications/${customerId}`)
+      const result = await response.json()
+      if (response.ok && result.data) {
+        setNotifications(result.data)
+      }
+    } catch (error) {
+      console.error("Gagal mengambil notifikasi:", error)
+    }
+  }
+
+  useEffect(() => {
+    fetchNotifications()
+    const interval = setInterval(fetchNotifications, 5000)
+    return () => clearInterval(interval)
+  }, [])
+
   const unreadCount = notifications.filter(n => !n.is_read).length
 
-  // Meminta izin notifikasi saat komponen pertama kali dimuat
   useEffect(() => {
     if ("Notification" in window) {
       setPermission(Notification.permission)
@@ -27,7 +41,6 @@ export function NotificationBell() {
     }
   }, [])
 
-  // Menutup dropdown saat user mengklik area di luar komponen
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -38,21 +51,27 @@ export function NotificationBell() {
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
-  const handleMarkAsRead = (id: number) => {
-    // Nanti tambahkan logika fetch PUT ke Golang untuk update is_read = true
-    setNotifications(notifications.map(n => n.id === id ? { ...n, is_read: true } : n))
+  const handleMarkAsRead = async (id: number) => {
+    try {
+      await fetch(`http://localhost:8080/api/v1/notifications/read/${id}`, {
+        method: "PUT"
+      })
+      // Update UI seketika
+      setNotifications(notifications.map(n => n.id === id ? { ...n, is_read: true } : n))
+    } catch (error) {
+      console.error("Gagal update notifikasi:", error)
+    }
   }
 
   return (
     <div className="relative" ref={dropdownRef}>
-      {/* Tombol Lonceng */}
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-full transition-colors outline-none"
+        className="relative p-2 text-white hover:bg-white/10 rounded-full transition-colors outline-none"
       >
-        <Bell size={24} strokeWidth={2.5} />
+        <Bell size={24} strokeWidth={1.5} />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
+          <span className="absolute top-1 right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-[#2F56A6]"></span>
         )}
       </button>
 
