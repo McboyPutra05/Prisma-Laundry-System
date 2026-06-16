@@ -48,6 +48,11 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
 
   // 🔥 FUNGSI HIT API BACKEND 🔥
   const handleSubmit = async () => {
+    if (!customer || !barang || !qty || !kode || !jenisCucian) {
+      alert("Mohon lengkapi semua data wajib!")
+      return
+    }
+
     try {
       const payload = {
         customer_name: customer,

@@ -5,7 +5,6 @@ import { CustomerNav } from "@/components/CustomerNav";
 import { Link } from "@tanstack/react-router";
 
 export default function TagihanCustomer() {
-  // 🔥 Asumsi ID Customer yang sedang login adalah 1 (Ganti nanti dengan ID dari Auth)
   const customerId = "1"; 
 
   const [tagihanData, setTagihanData] = useState<string[]>([]);
@@ -15,7 +14,6 @@ export default function TagihanCustomer() {
   useEffect(() => {
     const fetchTagihanCustomer = async () => {
       try {
-        // Mengambil data spesifik HANYA untuk customer yang sedang login
         const response = await fetch(`http://localhost:8080/api/v1/tagihan/rinci/${customerId}`);
         const result = await response.json();
 
@@ -23,17 +21,14 @@ export default function TagihanCustomer() {
           const summary = result.data.summary;
           const details = result.data.details;
 
-          // Mengisi Analytics Summary
           setTotals({ 
-            total: summary.total_bulan_ini || 0, // Bisa disesuaikan jika ingin total keseluruhan
+            total: summary.total_keseluruhan || 0,
             belum: summary.total_belum_dibayar || 0, 
-            sudah: (summary.total_bulan_ini || 0) - (summary.total_belum_dibayar || 0) 
+            sudah: summary.total_sudah_dibayar || 0 
           });
 
-          // Mengelompokkan data berdasarkan Bulan dari rincian tagihan
           const uniqueMonths = new Set<string>();
           details.forEach((item: any) => {
-             // Mengambil nama bulan dari YYYY-MM-DD
              if (item.tgl) {
                 const monthIndex = parseInt(item.tgl.split("-")[1], 10) - 1;
                 const daftarBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
@@ -41,7 +36,6 @@ export default function TagihanCustomer() {
              }
           });
 
-          // Jika detail kosong, default tampilkan beberapa bulan terakhir sesuai data dummy
           if (uniqueMonths.size === 0) {
             setTagihanData(["Februari", "Januari"]); 
           } else {
@@ -60,7 +54,6 @@ export default function TagihanCustomer() {
     return new Intl.NumberFormat("id-ID").format(angka);
   };
 
-  // 🔥 FUNGSI EXPORT NOTA TAGIHAN
   const handleExport = (bulan: string) => {
     const exportUrl = `http://localhost:8080/api/v1/tagihan/export/rinci/${customerId}?bulan=${bulan}`;
     window.open(exportUrl, "_blank");
@@ -162,7 +155,6 @@ export default function TagihanCustomer() {
                       <span className="font-bold text-[15px] text-[#1A1A1A]">{month}</span>
                     </div>
 
-                    {/* Tombol Terhubung Langsung ke Backend Golang */}
                     <button 
                       onClick={() => handleExport(month)}
                       className="flex items-center gap-2 bg-[#EFE9DC] hover:bg-[#E5DFD2] transition-colors rounded-full px-4 py-1.5 shadow-sm active:scale-95"

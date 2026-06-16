@@ -5,6 +5,11 @@ import { useParams, useNavigate } from "@tanstack/react-router"
 import { useState, useEffect } from "react"
 import { ModalTagihan } from "@/components/modals/admin/ModalTagihan" 
 
+const DAFTAR_BULAN = [
+  "Januari", "Februari", "Maret", "April", "Mei", "Juni", 
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+];
+
 export default function TagihanRinci() {
   const navigate = useNavigate()
   const { customerId } = useParams({ strict: false })
@@ -19,7 +24,12 @@ export default function TagihanRinci() {
   })
 
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [selectedBulan, setSelectedBulan] = useState("Februari") 
+  
+  // 🔥 REVISI: Ambil bulan saat ini secara dinamis dari sistem (laptop/HP user)
+  const [selectedBulan, setSelectedBulan] = useState(() => {
+    const currentMonthIndex = new Date().getMonth();
+    return DAFTAR_BULAN[currentMonthIndex];
+  }) 
 
   const fetchTagihanRinci = async () => {
     if (!customerId) return;
@@ -178,7 +188,7 @@ export default function TagihanRinci() {
                       onChange={(e) => setSelectedBulan(e.target.value)}
                       className="h-full w-full sm:w-[180px] bg-white border border-gray-400 rounded-[8px] pl-3 pr-10 text-[14px] font-medium appearance-none outline-none cursor-pointer hover:border-[#4285F4] focus:ring-1 focus:ring-[#4285F4]"
                     >
-                      {["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"].map(b => (
+                      {DAFTAR_BULAN.map(b => (
                         <option key={b} value={b}>{b}</option>
                       ))}
                     </select>
@@ -209,7 +219,7 @@ export default function TagihanRinci() {
                 </thead>
                 <tbody>
                   {processedInvoice.map((row, i) => {
-                    // 🔥 RENDER BARIS PENUTUP (FOOTER GRUP)
+                    // RENDER BARIS PENUTUP (FOOTER GRUP)
                     if (row.isFooter) {
                       return (
                         <tr key={`footer-${i}`} className="bg-white">

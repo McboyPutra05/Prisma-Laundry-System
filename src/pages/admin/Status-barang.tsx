@@ -20,15 +20,27 @@ export default function StatusBarangAdmin() {
       const result = await response.json();
 
       if (response.ok && result.data) {
-        const formattedData = result.data.map((item: any, index: number) => ({
-          no: index + 1,
-          customer: item.customer_name || "-", 
-          barang: item.jenis_barang || item.desc || "-", 
-          qty: item.qty || "-",
-          kode: item.code || "-",
-          cucian: item.jenis_cucian || "-", 
-          status: item.status || "Belum diproses"
-        }));
+        const formattedData = result.data.map((item: any, index: number) => {
+          
+          let parsedKeterangan = [];
+          if (item.keterangan) {
+            try {
+              parsedKeterangan = JSON.parse(item.keterangan);
+            } catch (e) {
+              console.error("Gagal parsing keterangan JSON", e);
+            }
+          }
+
+          return {
+            no: index + 1,
+            customer: item.customer_name || "-", 
+            barang: item.jenis_barang || item.desc || "-", 
+            qty: item.qty || "-",
+            kode: item.code || "-",
+            cucianList: parsedKeterangan, 
+            status: item.status || "Belum diproses"
+          }
+        });
         
         setRows(formattedData);
       }
@@ -160,6 +172,10 @@ export default function StatusBarangAdmin() {
                   {filteredRows.length > 0 ? (
                     filteredRows.map((row, i) => {
                       const statusStyle = getStatusStyle(row.status)
+                      
+                      // Filter keterangan yang valid
+                      const validKeterangan = row.cucianList?.filter((k: any) => k.qty || k.type) || [];
+
                       return (
                         <tr key={i} className="border-b border-gray-50 hover:bg-[#F8FAFC] transition-colors">
                           <td className="p-4 text-[14px] font-bold text-[#1A1A1A] text-center border-r border-gray-100">{row.no}</td>
@@ -167,7 +183,22 @@ export default function StatusBarangAdmin() {
                           <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.barang}</td>
                           <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.qty}</td>
                           <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.kode}</td>
-                          <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.cucian}</td>
+                          
+                          {/* 🔥 TAMPILKAN KETERANGAN DI SINI */}
+                          <td className="p-4 text-[14px] font-medium text-[#1A1A1A] border-r border-gray-100 min-w-[150px]">
+                            {validKeterangan.length > 0 ? (
+                              <div className="flex flex-col gap-1">
+                                {validKeterangan.map((ket: any, idx: number) => (
+                                  <span key={idx} className="whitespace-nowrap">
+                                    {ket.qty} {ket.type}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
+                              <span className="text-gray-400">-</span>
+                            )}
+                          </td>
+
                           <td className="p-4 whitespace-nowrap text-center">
                             <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full ${statusStyle.bg}`}>
                               <div className={`w-1.5 h-1.5 rounded-full ${statusStyle.dot}`} />
@@ -189,7 +220,6 @@ export default function StatusBarangAdmin() {
             </div>
           </div>
 
-          {/* Pagination */}
           <div className="flex justify-end gap-1.5 mt-6">
             <Page number={1} active />
             <Page number={2} />

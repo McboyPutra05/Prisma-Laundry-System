@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input"
 import { Search, Clock, User, Plus, MoreVertical, ChevronRight } from "lucide-react"
 import { PetugasNav } from "@/components/PetugasNav"
 import { ModalDetailBarang } from "@/components/modals/petugas/ModalDetailBarang" 
+import { ModalInputBon } from "@/components/modals/petugas/ModalInputBon"
 
 export default function DaftarBarangPetugas() {
   const [allItems, setAllItems] = useState<any[]>([])
@@ -58,6 +59,7 @@ export default function DaftarBarangPetugas() {
   const [activeFilter, setActiveFilter] = useState("Terbaru")
   const [searchQuery, setSearchQuery] = useState("")
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isInputBonOpen, setIsInputBonOpen] = useState(false)
   const [selectedItem, setSelectedItem] = useState<any>(null)
 
   const filters = ["Terbaru", "Belum diproses", "Sedang diproses", "Selesai"]
@@ -230,7 +232,10 @@ export default function DaftarBarangPetugas() {
         </div>
       </div>
 
-      <button className="md:hidden fixed bottom-[90px] right-6 w-14 h-14 rounded-[18px] bg-[#A8C5FF] hover:bg-[#92b5ff] shadow-[0_8px_20px_rgba(168,197,255,0.6)] flex items-center justify-center z-40 transition-colors active:scale-95">
+      <button 
+        onClick={() => setIsInputBonOpen(true)}
+        className="md:hidden fixed bottom-[90px] right-6 w-14 h-14 rounded-[18px] bg-[#A8C5FF] hover:bg-[#92b5ff] shadow-[0_8px_20px_rgba(168,197,255,0.6)] flex items-center justify-center z-40 transition-colors active:scale-95"
+      >
         <Plus size={28} className="text-[#2F56A6]" strokeWidth={3} />
       </button>
 
@@ -239,6 +244,11 @@ export default function DaftarBarangPetugas() {
         onClose={() => setIsModalOpen(false)} 
         itemData={selectedItem} 
         onUpdateStatus={fetchDaftarBarang}
+      />
+
+      <ModalInputBon
+        isOpen={isInputBonOpen}
+        onClose={() => setIsInputBonOpen(false)}
       />
 
     </div>

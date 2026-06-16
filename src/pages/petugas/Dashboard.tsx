@@ -2,7 +2,7 @@ import { Card } from "@/components/ui/card";
 import { Bell, Settings, User, Clock, ChevronRight } from "lucide-react";
 import { PetugasNav } from "@/components/PetugasNav";
 import { useNavigate } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export default function DashboardPetugas() {
   const navigate = useNavigate();
@@ -19,6 +19,24 @@ export default function DashboardPetugas() {
     diproses: 0,
     selesai: 0
   });
+
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const notifRef = useRef<HTMLDivElement>(null);
+  const settingsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
+        setIsNotifOpen(false);
+      }
+      if (settingsRef.current && !settingsRef.current.contains(event.target as Node)) {
+        setIsSettingsOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   useEffect(() => {
     const savedName = localStorage.getItem("userName");
@@ -103,13 +121,65 @@ export default function DashboardPetugas() {
               <p className="text-[12px] md:text-[13px] text-blue-100 mt-0.5 font-medium">Selamat Datang</p>
             </div>
           </div>
-          <div className="flex gap-2 md:gap-4">
-            <div className="relative cursor-pointer hover:bg-white/10 p-2.5 rounded-full transition-colors">
-              <Bell size={22} strokeWidth={2} />
-              <span className="absolute top-2 right-2.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-[#2F56A6]"></span>
+          <div className="flex gap-2 md:gap-4 text-white">
+            <div className="relative" ref={notifRef}>
+              <div 
+                onClick={() => setIsNotifOpen(!isNotifOpen)}
+                className="cursor-pointer hover:bg-white/10 p-2.5 rounded-full transition-colors"
+              >
+                <Bell size={22} strokeWidth={2} />
+                <span className="absolute top-2 right-2.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-[#2F56A6]"></span>
+              </div>
+
+              {isNotifOpen && (
+                <div className="absolute right-0 mt-2 w-[320px] bg-white rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-gray-100 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200 text-[#1A1A1A]">
+                  <div className="bg-[#2F56A6] px-5 py-3.5 flex justify-between items-center text-white">
+                    <h3 className="font-bold text-[15px]">Notifikasi</h3>
+                    <span className="text-[12px] bg-white/20 px-2 py-0.5 rounded-full font-medium">1 Baru</span>
+                  </div>
+                  <div className="max-h-[350px] overflow-y-auto">
+                    <div className="px-5 py-4 border-b border-gray-50 cursor-pointer bg-blue-50/40 hover:bg-blue-50/60 transition-colors">
+                      <div className="flex justify-between items-start mb-1">
+                        <h4 className="text-[14px] text-[#1A1A1A] font-extrabold">Pesanan Baru Masuk!</h4>
+                        <div className="w-2 h-2 rounded-full bg-[#3A66E0] mt-1.5 flex-shrink-0"></div>
+                      </div>
+                      <p className="text-[13px] text-gray-500 leading-snug">Ada 12 po cucian baru dari Bpk. Budi yang menunggu untuk diproses.</p>
+                    </div>
+                    <div className="px-5 py-4 border-b border-gray-50 cursor-pointer bg-white hover:bg-gray-50 transition-colors">
+                      <div className="flex justify-between items-start mb-1">
+                        <h4 className="text-[14px] text-gray-700 font-semibold">Pengingat Antrean</h4>
+                      </div>
+                      <p className="text-[13px] text-gray-500 leading-snug">Jangan lupa masih ada 5 po cucian yang harus diselesaikan hari ini.</p>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
-            <div className="cursor-pointer hover:bg-white/10 p-2.5 rounded-full transition-colors">
-              <Settings size={22} strokeWidth={2} />
+
+            <div className="relative" ref={settingsRef}>
+              <div 
+                onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+                className="cursor-pointer hover:bg-white/10 p-2.5 rounded-full transition-colors"
+              >
+                <Settings size={22} strokeWidth={2} />
+              </div>
+
+              {isSettingsOpen && (
+                <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200 text-[#1A1A1A]">
+                  <div className="p-2">
+                    <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer font-medium text-[14px] transition-colors">
+                      Pengaturan Akun
+                    </div>
+                    <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer font-medium text-[14px] transition-colors">
+                      Bantuan
+                    </div>
+                    <div className="border-t border-gray-100 my-1"></div>
+                    <div className="px-3 py-2 hover:bg-red-50 text-red-600 rounded-lg cursor-pointer font-bold text-[14px] transition-colors" onClick={() => { localStorage.clear(); navigate({ to: "/login" }); }}>
+                      Keluar
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

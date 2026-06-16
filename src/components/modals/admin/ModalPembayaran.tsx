@@ -38,10 +38,16 @@ export function ModalPembayaran({ isOpen, onClose, onSuccess }: ModalPembayaranP
       return
     }
 
+    const nominalValue = parseFloat(formData.nominal)
+    if (nominalValue <= 0) {
+      alert("Nominal pembayaran harus lebih dari Rp 0!")
+      return
+    }
+
     try {
       const payload = {
         ...formData,
-        nominal: parseFloat(formData.nominal)
+        nominal: nominalValue
       }
 
       const response = await fetch("http://localhost:8080/api/v1/pembayaran", {
