@@ -46,17 +46,20 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
     }
   }, [isOpen])
 
-  // 🔥 FUNGSI HIT API BACKEND 🔥
   const handleSubmit = async () => {
     if (!customer || !barang || !qty || !kode || !jenisCucian) {
       alert("Mohon lengkapi semua data wajib!")
       return
     }
 
+    const selectedCustomerObj = customerList.find((c: any) => c.name === customer || c.customer_name === customer)
+    const customerId = selectedCustomerObj ? selectedCustomerObj.id : 0
+
     try {
       const payload = {
+        customer_id: customerId,
         customer_name: customer,
-        tukang_jahit: tukangJahit, // 🔥 Tambahkan key ini untuk dikirim ke backend
+        tukang_jahit: tukangJahit,
         jenis_barang: barang,
         qty: qty,
         code: kode,

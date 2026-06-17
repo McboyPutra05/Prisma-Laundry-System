@@ -39,7 +39,8 @@ export default function Login() {
       }
 
       localStorage.setItem("token", data.token);
-      localStorage.setItem("userName", data.user.name)
+      localStorage.setItem("userName", data.user.name);
+      localStorage.setItem("userId", data.user.id.toString());
 
       const role = data.user.role;
 

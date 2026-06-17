@@ -9,7 +9,8 @@ export default function DaftarBarangCustomer() {
 
   const fetchDaftarBarang = useCallback(async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/v1/status-barang");
+      const userId = localStorage.getItem("userId") || "";
+      const response = await fetch(`http://localhost:8080/api/v1/status-barang?customer_id=${userId}`);
       const result = await response.json();
 
       if (response.ok && result.data) {

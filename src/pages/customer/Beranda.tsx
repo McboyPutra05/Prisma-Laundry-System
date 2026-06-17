@@ -33,8 +33,9 @@ export default function HomeCustomer() {
 
     const fetchBarangMasuk = async () => {
       try {
+        const userId = localStorage.getItem("userId") || "";
         const response = await fetch(
-          "http://localhost:8080/api/v1/status-barang",
+          `http://localhost:8080/api/v1/status-barang?customer_id=${userId}`,
         );
         const result = await response.json();
 
@@ -144,13 +145,6 @@ export default function HomeCustomer() {
               {isSettingsOpen && (
                 <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200 text-[#1A1A1A]">
                   <div className="p-2">
-                    <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer font-medium text-[14px] transition-colors">
-                      Profil Saya
-                    </div>
-                    <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer font-medium text-[14px] transition-colors">
-                      Ubah Password
-                    </div>
-                    <div className="border-t border-gray-100 my-1"></div>
                     <div className="px-3 py-2 hover:bg-red-50 text-red-600 rounded-lg cursor-pointer font-bold text-[14px] transition-colors" onClick={() => { localStorage.clear(); navigate({ to: "/login" }); }}>
                       Keluar
                     </div>

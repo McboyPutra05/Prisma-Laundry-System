@@ -5,7 +5,7 @@ import { CustomerNav } from "@/components/CustomerNav";
 import { Link } from "@tanstack/react-router";
 
 export default function TagihanCustomer() {
-  const customerId = "1"; 
+  const customerId = localStorage.getItem("userId") || "";
 
   const [tagihanData, setTagihanData] = useState<string[]>([]);
   const [totals, setTotals] = useState({ total: 0, belum: 0, sudah: 0 });

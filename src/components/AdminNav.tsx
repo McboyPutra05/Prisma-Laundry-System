@@ -5,8 +5,7 @@ import {
   ClipboardList, 
   Receipt, 
   Wallet, 
-  FlaskConical, 
-  LineChart, 
+  FlaskConical,
   Users, 
   LogOut, 
   Menu, 
@@ -29,10 +28,8 @@ export function AdminNav() {
   const SidebarContent = (
     <div className="flex flex-col h-full bg-white">
       <div className="h-20 flex items-center px-6 border-b border-gray-100 flex-shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="bg-[#2F56A6] p-1.5 rounded-lg">
-            <span className="text-white font-black text-[14px] italic">PL</span>
-          </div>
+        <div className="flex items-center">
+          <img src="/images/Logo-PL.png" alt="Prisma Laundry Logo" className="w-16 h-16 object-contain" />
           <span className="text-[#2F56A6] font-bold text-[18px]">Prisma Laundry</span>
         </div>
       </div>
@@ -71,9 +68,7 @@ export function AdminNav() {
     <>
       <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-100 flex items-center justify-between px-4 z-40 shadow-sm">
         <div className="flex items-center gap-2.5">
-          <div className="bg-[#2F56A6] p-1.5 rounded-md">
-            <span className="text-white font-black text-[12px] italic">PL</span>
-          </div>
+          <img src="/images/Logo-PL.png" alt="Prisma Laundry Logo" className="w-8 h-8 object-contain" />
           <span className="text-[#2F56A6] font-bold text-[16px]">Prisma Laundry</span>
         </div>
         <button 

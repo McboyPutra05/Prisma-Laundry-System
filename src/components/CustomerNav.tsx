@@ -6,14 +6,9 @@ export function CustomerNav() {
 
   return (
     <>
-      {/* =========================================
-          SIDEBAR (UNTUK DESKTOP) 
-      ========================================= */}
       <div className="hidden md:flex flex-col w-64 fixed inset-y-0 left-0 z-50 shadow-2xl" style={{ backgroundColor: bgBlue }}>
-        <div className="p-6 flex items-center gap-3 border-b border-white/10">
-          <div className="bg-white p-2 rounded-full">
-            <img src="/images/logo-pl-blue.png" alt="Logo" className="w-8 h-8 object-contain" />
-          </div>
+        <div className="p-6 flex items-center gap-2 border-b border-white/10">
+          <img src="/images/Logo-PL.png" alt="Prisma Laundry Logo" className="w-16 h-16 object-contain bg-white rounded-full" />
           <span className="text-white font-bold text-lg">Prisma Laundry</span>
         </div>
         
@@ -21,9 +16,9 @@ export function CustomerNav() {
           
           {/* MENU BERANDA */}
           <Link 
-            to="/customer/home" // <-- Arahkan ke rute beranda kamu
+            to="/customer/home"
             className="flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-colors"
-            activeProps={{ className: "text-[#FACC15] bg-white/10" }} // Otomatis aktif saat URL = /beranda
+            activeProps={{ className: "text-[#FACC15] bg-white/10" }}
             inactiveProps={{ className: "text-white/80 hover:text-white hover:bg-white/5" }}
           >
             <Home size={20} strokeWidth={2.5} />
@@ -51,15 +46,11 @@ export function CustomerNav() {
           </Link>
         </div>
       </div>
-
-      {/* =========================================
-          BOTTOM NAV (UNTUK MOBILE) 
-      ========================================= */}
       <div className="fixed bottom-0 left-0 right-0 text-white flex justify-around py-3 md:hidden rounded-t-[20px] shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-50" style={{ backgroundColor: bgBlue }}>
         
         {/* MENU BERANDA MOBILE */}
         <Link 
-          to="/customer/home" // <-- Arahkan ke rute beranda kamu
+          to="/customer/home"
           className="flex flex-col items-center gap-1 cursor-pointer transition-colors"
           activeProps={{ className: "text-[#FACC15] [&>svg]:stroke-[2.5px]" }} 
           inactiveProps={{ className: "text-white/80 hover:text-white [&>svg]:stroke-[2px]" }}

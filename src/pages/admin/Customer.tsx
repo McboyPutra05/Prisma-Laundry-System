@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { Search, Plus, Briefcase, Users, User } from "lucide-react"
+import { Search, Plus, Briefcase, Users, User, RefreshCw } from "lucide-react"
 import { AdminNav } from "@/components/AdminNav"
 import { AdminHeader } from "@/components/AdminHeader"
 import { ModalCustomer } from "@/components/modals/admin/ModalCustomer"
@@ -101,6 +101,13 @@ export default function CustomerAdmin() {
                     <Briefcase size={16} className="text-[#4285F4]" strokeWidth={2.5} />
                     <span className="text-[13px] font-bold truncate text-[#1A1A1A]">
                       WA: {item.phone || "-"}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2 mt-1">
+                    <RefreshCw size={14} className="text-[#2F56A6]" strokeWidth={2.5} />
+                    <span className="text-[12px] font-bold text-[#2F56A6] bg-[#E8F0FE] px-2.5 py-1 rounded-full">
+                      Tagihan: {item.billing_cycle || "Bulanan"}
                     </span>
                   </div>
                 </div>

@@ -5,7 +5,10 @@ import { AdminHeader } from "@/components/AdminHeader";
 import { ModalObat } from "@/components/modals/admin/ModalObat";
 
 export default function ObatAdmin() {
-  const data = ["Januari", "Februari", "Maret", "April", "Mei"];
+  const data = [
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni", 
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+  ];
 
   const [searchText, setSearchText] = useState("");
   const [selectedBulan, setSelectedBulan] = useState("");

@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 export default function RiwayatKasbonCustomer() {
-  const customerId = "1";
+  const customerId = localStorage.getItem("userId") || "";
 
   const [riwayatData, setRiwayatData] = useState<any[]>([]);
 

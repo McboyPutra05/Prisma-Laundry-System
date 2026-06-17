@@ -3,9 +3,7 @@
 import { useState, useEffect, useRef } from "react"
 import { Bell } from "lucide-react"
 
-export function NotificationBell() {
-  const customerId = "1"
-
+export function NotificationBell({ customerIdOverride }: { customerIdOverride?: string }) {
   const [isOpen, setIsOpen] = useState(false)
   const [permission, setPermission] = useState<NotificationPermission>("default")
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -13,8 +11,9 @@ export function NotificationBell() {
   const [notifications, setNotifications] = useState<any[]>([])
 
   const fetchNotifications = async () => {
+    let currentId = customerIdOverride || localStorage.getItem("userId") || "1"
     try {
-      const response = await fetch(`http://localhost:8080/api/v1/notifications/${customerId}`)
+      const response = await fetch(`http://localhost:8080/api/v1/notifications/${currentId}`)
       const result = await response.json()
       if (response.ok && result.data) {
         setNotifications(result.data)
@@ -28,7 +27,7 @@ export function NotificationBell() {
     fetchNotifications()
     const interval = setInterval(fetchNotifications, 5000)
     return () => clearInterval(interval)
-  }, [])
+  }, [customerIdOverride])
 
   const unreadCount = notifications.filter(n => !n.is_read).length
 

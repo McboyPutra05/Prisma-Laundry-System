@@ -11,14 +11,16 @@ interface ModalCustomerProps {
 export function ModalCustomer({ isOpen, onClose, onSuccess }: ModalCustomerProps) {
   const [nama, setNama] = useState("")
   const [noWa, setNoWa] = useState("")
-  const [password, setPassword] = useState("") // 🔥 State baru untuk Password
+  const [password, setPassword] = useState("")
+  const [billingCycle, setBillingCycle] = useState("Bulanan")
 
   // Reset form tiap kali modal dibuka
   useEffect(() => {
     if (isOpen) {
       setNama("")
       setNoWa("")
-      setPassword("") // Reset password juga
+      setPassword("")
+      setBillingCycle("Bulanan")
     }
   }, [isOpen])
 
@@ -34,7 +36,8 @@ export function ModalCustomer({ isOpen, onClose, onSuccess }: ModalCustomerProps
         name: nama,
         phone: noWa,
         password: password,
-        role: "customer"
+        role: "customer",
+        billing_cycle: billingCycle
       }
 
       console.log("Mengirim data ke backend:", payload);
@@ -100,7 +103,6 @@ export function ModalCustomer({ isOpen, onClose, onSuccess }: ModalCustomerProps
             />
           </div>
 
-          {/* 🔥 FIELD PASSWORD BARU 🔥 */}
           <div className="flex flex-col gap-1.5">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Buat Password Sementara</label>
             <input 
@@ -110,6 +112,20 @@ export function ModalCustomer({ isOpen, onClose, onSuccess }: ModalCustomerProps
               onChange={(e) => setPassword(e.target.value)}
               className="h-[48px] px-4 rounded-[14px] bg-white border border-gray-300 text-[#1A1A1A] font-medium outline-none focus-visible:ring-1 focus-visible:ring-[#2F56A6] focus-visible:border-[#2F56A6] shadow-sm transition-all"
             />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Siklus Tagihan</label>
+            <select
+              value={billingCycle}
+              onChange={(e) => setBillingCycle(e.target.value)}
+              className="h-[48px] px-4 rounded-[14px] bg-white border border-gray-300 text-[#1A1A1A] font-medium outline-none focus-visible:ring-1 focus-visible:ring-[#2F56A6] focus-visible:border-[#2F56A6] shadow-sm transition-all cursor-pointer appearance-none"
+            >
+              <option value="Mingguan">Mingguan (1 Minggu)</option>
+              <option value="Per 2 Minggu">Per 2 Minggu</option>
+              <option value="Bulanan">Bulanan (1 Bulan)</option>
+            </select>
+            <p className="text-[12px] text-gray-500 ml-1 mt-0.5">Tentukan frekuensi penagihan untuk customer ini</p>
           </div>
 
         </div>

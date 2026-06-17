@@ -6,11 +6,8 @@ import { ModalPengeluaran } from "@/components/modals/admin/ModalPengeluaran"
 
 export default function PengeluaranAdmin() {
   const data = [
-    "Januari",
-    "Februari",
-    "Maret",
-    "April",
-    "Mei",
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni", 
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
   ]
 
   const [searchText, setSearchText] = useState("")
