@@ -33,6 +33,7 @@ export default function StatusBarangAdmin() {
 
           return {
             no: index + 1,
+            tanggal: item.tanggal || "-",
             customer: item.customer_name || "-", 
             barang: item.jenis_barang || item.desc || "-", 
             qty: item.qty || "-",
@@ -160,6 +161,7 @@ export default function StatusBarangAdmin() {
                 <thead>
                   <tr className="bg-[#2F56A6] text-white">
                     <th className="p-4 font-bold text-[14px] whitespace-nowrap w-[60px] text-center">No</th>
+                    <th className="p-4 font-bold text-[14px] whitespace-nowrap border-l border-white/20">Tanggal</th>
                     <th className="p-4 font-bold text-[14px] whitespace-nowrap border-l border-white/20">Customer</th>
                     <th className="p-4 font-bold text-[14px] whitespace-nowrap border-l border-white/20">Jenis Barang</th>
                     <th className="p-4 font-bold text-[14px] whitespace-nowrap border-l border-white/20">Banyak PO</th>
@@ -179,6 +181,7 @@ export default function StatusBarangAdmin() {
                       return (
                         <tr key={i} className="border-b border-gray-50 hover:bg-[#F8FAFC] transition-colors">
                           <td className="p-4 text-[14px] font-bold text-[#1A1A1A] text-center border-r border-gray-100">{row.no}</td>
+                          <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.tanggal}</td>
                           <td className="p-4 text-[14px] font-bold text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.customer}</td>
                           <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.barang}</td>
                           <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.qty}</td>
@@ -210,7 +213,7 @@ export default function StatusBarangAdmin() {
                     })
                   ) : (
                     <tr>
-                      <td colSpan={7} className="p-8 text-center text-gray-500 text-[14px]">
+                      <td colSpan={8} className="p-8 text-center text-gray-500 text-[14px]">
                         Data barang tidak ditemukan.
                       </td>
                     </tr>

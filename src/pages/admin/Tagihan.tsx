@@ -10,6 +10,7 @@ export default function TagihanAdmin() {
   const [rows, setRows] = useState<any[]>([])
   const [customers, setCustomers] = useState<any[]>([])
   const [selectedBulan, setSelectedBulan] = useState("")
+  const [searchQuery, setSearchQuery] = useState("")
 
   useEffect(() => {
     const fetchTagihan = async () => {
@@ -75,7 +76,7 @@ export default function TagihanAdmin() {
             <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
               <div className="flex items-center bg-white border border-gray-300 rounded-xl h-[44px] px-3 w-full sm:w-[260px] focus-within:ring-1 focus-within:ring-[#4285F4] focus-within:border-[#4285F4] transition-all shadow-sm">
                 <Search size={18} className="text-gray-400" />
-                <input type="text" placeholder="Cari customer..." className="flex-1 px-2 text-[14px] font-medium text-gray-700 outline-none bg-transparent" />
+                <input type="text" placeholder="Cari customer..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="flex-1 px-2 text-[14px] font-medium text-gray-700 outline-none bg-transparent" />
               </div>
 
               <button onClick={handleExportGeneral} className="h-[44px] bg-[#4285F4] hover:bg-[#3367D6] text-white px-5 rounded-xl flex items-center justify-center gap-2 font-bold text-[14px] shadow-sm transition-all active:scale-95">
@@ -142,8 +143,16 @@ export default function TagihanAdmin() {
                 </thead>
 
                 <tbody>
-                  {rows.length > 0 ? (
-                    rows.map((row, i) => (
+                  {rows.filter(row => {
+                    const lowerQuery = searchQuery.toLowerCase();
+                    if (!lowerQuery) return true;
+                    return row.customer.toLowerCase().includes(lowerQuery);
+                  }).length > 0 ? (
+                    rows.filter(row => {
+                      const lowerQuery = searchQuery.toLowerCase();
+                      if (!lowerQuery) return true;
+                      return row.customer.toLowerCase().includes(lowerQuery);
+                    }).map((row, i) => (
                       <tr 
                         key={row.no} 
                         className="border-b border-gray-100 transition-colors duration-150 hover:bg-blue-50/30 bg-white"
@@ -167,7 +176,7 @@ export default function TagihanAdmin() {
                   ) : (
                     <tr>
                       <td colSpan={14} className="px-5 py-10 text-center text-gray-500 font-medium">
-                        Belum ada data tagihan.
+                        {searchQuery ? `Tidak ada customer yang cocok dengan "${searchQuery}"` : "Belum ada data tagihan."}
                       </td>
                     </tr>
                   )}

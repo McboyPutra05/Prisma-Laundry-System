@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react"
 import { Input } from "@/components/ui/input"
-import { Search, Clock, User, Plus, MoreVertical, ChevronRight } from "lucide-react"
+import { Search, Clock, User, MoreVertical, ChevronRight } from "lucide-react"
 import { CustomerNav } from "@/components/CustomerNav"
 import { ModalEditBarang } from "@/components/modals/customer/ModalEditBarang" 
 
@@ -233,9 +233,7 @@ export default function DaftarBarangCustomer() {
         </div>
       </div>
 
-      <button className="md:hidden fixed bottom-[90px] right-6 w-14 h-14 rounded-[18px] bg-[#A8C5FF] hover:bg-[#92b5ff] shadow-[0_8px_20px_rgba(168,197,255,0.6)] flex items-center justify-center z-40 transition-colors active:scale-95">
-        <Plus size={28} className="text-[#2F56A6]" strokeWidth={3} />
-      </button>
+
 
       <ModalEditBarang 
         isOpen={isModalOpen} 

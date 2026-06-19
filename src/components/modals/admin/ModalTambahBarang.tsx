@@ -11,7 +11,8 @@ interface ModalTambahBarangProps {
 
 export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBarangProps) {
   const [customer, setCustomer] = useState("")
-  const [tukangJahit, setTukangJahit] = useState("") // 🔥 State Baru: Tukang Jahit
+  const [tanggal, setTanggal] = useState("")
+  const [tukangJahit, setTukangJahit] = useState("")
   const [barang, setBarang] = useState("")
   const [qty, setQty] = useState("")
   const [kode, setKode] = useState("")
@@ -23,7 +24,8 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
   useEffect(() => {
     if (isOpen) {
       setCustomer("")
-      setTukangJahit("") // 🔥 Reset Tukang Jahit
+      setTanggal("")
+      setTukangJahit("")
       setBarang("")
       setQty("")
       setKode("")
@@ -59,6 +61,7 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
       const payload = {
         customer_id: customerId,
         customer_name: customer,
+        tanggal: tanggal,
         tukang_jahit: tukangJahit,
         jenis_barang: barang,
         qty: qty,
@@ -116,7 +119,18 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
             </select>
           </div>
 
-          {/* 🔥 FIELD BARU: TUKANG JAHIT 🔥 */}
+          {/* FIELD TANGGAL */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Tanggal</label>
+            <input 
+              type="date" 
+              value={tanggal}
+              onChange={(e) => setTanggal(e.target.value)}
+              className="h-[48px] px-4 rounded-[14px] bg-white border border-gray-300 text-[#1A1A1A] font-medium outline-none focus-visible:ring-1 focus-visible:ring-[#2F56A6] focus-visible:border-[#2F56A6] shadow-sm transition-all"
+            />
+          </div>
+
+          {/* FIELD TUKANG JAHIT */}
           <div className="flex flex-col gap-1.5">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Tukang Jahit</label>
             <input 

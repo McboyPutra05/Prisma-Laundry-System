@@ -74,9 +74,14 @@ export function NotificationBell({ customerIdOverride }: { customerIdOverride?: 
         )}
       </button>
 
+      {/* Overlay untuk mobile */}
+      {isOpen && (
+        <div className="md:hidden fixed inset-0 bg-black/30 z-40" onClick={() => setIsOpen(false)} />
+      )}
+
       {/* Panel Dropdown Notifikasi */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-[320px] bg-white rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-gray-100 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="fixed left-1/2 -translate-x-1/2 top-20 w-[90vw] max-w-[360px] md:absolute md:left-auto md:translate-x-0 md:right-0 md:top-auto md:mt-2 md:w-[320px] bg-white rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-gray-100 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="bg-[#2F56A6] px-5 py-3.5 flex justify-between items-center">
             <h3 className="font-bold text-white text-[15px]">Notifikasi</h3>
             <span className="text-[12px] bg-white/20 text-white px-2 py-0.5 rounded-full font-medium">
