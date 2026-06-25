@@ -237,7 +237,9 @@ export default function TagihanRinci() {
                         <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">{row.noDisplay}</td>
                         <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">{row.tglDisplay}</td>
                         <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">{row.qty}</td>
-                        <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">{row.item}</td>
+                        <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">
+                          {row.item} {row.no_celana ? `(No. ${row.no_celana})` : ""}
+                        </td>
                         <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">{row.trt}</td>
                         <td className="border border-black p-2.5 text-[13px] font-medium text-gray-800">
                           {row.harga ? `Rp ${Number(row.harga).toLocaleString('id-ID')}` : '-'}

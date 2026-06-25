@@ -4,6 +4,22 @@ import { AdminHeader } from "@/components/AdminHeader"
 import { useState, useEffect } from "react"
 import { ModalTambahBarang } from "@/components/modals/admin/ModalTambahBarang"
 
+const getPaginationRange = (current: number, total: number) => {
+  const range: (number | string)[] = [];
+  if (total <= 5) {
+    for (let i = 1; i <= total; i++) range.push(i);
+  } else {
+    if (current <= 3) {
+      range.push(1, 2, 3, "...", total);
+    } else if (current >= total - 2) {
+      range.push(1, "...", total - 2, total - 1, total);
+    } else {
+      range.push(1, "...", current, "...", total);
+    }
+  }
+  return range;
+};
+
 export default function StatusBarangAdmin() {
   const [rows, setRows] = useState<any[]>([])
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -11,6 +27,7 @@ export default function StatusBarangAdmin() {
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedCustomer, setSelectedCustomer] = useState("")
   const [selectedStatus, setSelectedStatus] = useState("")
+  const [currentPage, setCurrentPage] = useState(1)
 
   const fetchStatusBarang = async () => {
     try {
@@ -79,6 +96,10 @@ export default function StatusBarangAdmin() {
     }
   }
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedCustomer, selectedStatus]);
+
   const filteredRows = rows.filter((row) => {
     const matchSearch = 
       row.customer.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -96,6 +117,10 @@ export default function StatusBarangAdmin() {
 
     return matchSearch && matchCustomer && matchStatus;
   });
+
+  const itemsPerPage = 15;
+  const totalPages = Math.ceil(filteredRows.length / itemsPerPage) || 1;
+  const paginatedRows = filteredRows.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
@@ -171,8 +196,8 @@ export default function StatusBarangAdmin() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredRows.length > 0 ? (
-                    filteredRows.map((row, i) => {
+                  {paginatedRows.length > 0 ? (
+                    paginatedRows.map((row, i) => {
                       const statusStyle = getStatusStyle(row.status)
                       
                       // Filter keterangan yang valid
@@ -224,11 +249,14 @@ export default function StatusBarangAdmin() {
           </div>
 
           <div className="flex justify-end gap-1.5 mt-6">
-            <Page number={1} active />
-            <Page number={2} />
-            <Page number={3} />
-            <Page number="..." />
-            <Page number={10} />
+            {getPaginationRange(currentPage, totalPages).map((pageNum, idx) => (
+              <Page 
+                key={idx} 
+                number={pageNum} 
+                active={pageNum === currentPage} 
+                onClick={() => typeof pageNum === 'number' && setCurrentPage(pageNum)}
+              />
+            ))}
           </div>
 
         </div>
@@ -244,7 +272,7 @@ export default function StatusBarangAdmin() {
   )
 }
 
-function Page({ number, active }: { number: any, active?: boolean }) {
+function Page({ number, active, onClick }: { number: any, active?: boolean, onClick?: () => void }) {
   if (number === "...") {
     return (
       <div className="w-9 h-9 flex items-center justify-center font-bold text-gray-400 text-[14px]">
@@ -254,12 +282,16 @@ function Page({ number, active }: { number: any, active?: boolean }) {
   }
 
   return (
-    <button className={`w-9 h-9 flex items-center justify-center rounded-[10px] font-bold text-[13px] transition-colors ${
-      active 
-      ? "bg-[#2F56A6] text-white shadow-sm" 
-      : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
-    }`}>
+    <button 
+      onClick={onClick}
+      className={`w-9 h-9 flex items-center justify-center rounded-[10px] font-bold text-[13px] transition-colors ${
+        active 
+        ? "bg-[#2F56A6] text-white shadow-sm" 
+        : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
+      }`}
+    >
       {number}
     </button>
   )
 }
+

@@ -16,6 +16,7 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
   const [tanggal, setTanggal] = useState("")
   const [merk, setMerk] = useState("")
   const [kodePo, setKodePo] = useState("")
+  const [noCelana, setNoCelana] = useState("")
 
   const [cucianList, setCucianList] = useState([
     { id: 1, qty: "", item: "", jenisCucian: "", harga: "" }
@@ -26,6 +27,7 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
       setTanggal("")
       setMerk("")
       setKodePo("")
+      setNoCelana("")
       setCucianList([{ id: Date.now(), qty: "", item: "", jenisCucian: "", harga: "" }])
     }
   }, [isOpen])
@@ -60,7 +62,13 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
       tanggal: tanggal,
       merk: merk,
       kode_po: kodePo,
-      rincian: cucianList
+      no_celana: noCelana,
+      rincian: cucianList.map(item => ({
+        qty: item.qty,
+        item: item.item,
+        jenisCucian: item.jenisCucian,
+        harga: item.harga
+      }))
     }
     
     try {
@@ -105,7 +113,7 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Tanggal</label>
               <Input 
@@ -133,13 +141,22 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
                 className="h-[48px] rounded-[14px] bg-white border-gray-300 text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm"
               />
             </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">No. Celana</label>
+              <Input 
+                placeholder="Cth: 32" 
+                value={noCelana}
+                onChange={(e) => setNoCelana(e.target.value)}
+                className="h-[48px] rounded-[14px] bg-white border-gray-300 text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm"
+              />
+            </div>
           </div>
 
-          <div className="flex flex-col gap-2 mt-1 w-full">
+          <div className="flex flex-col gap-3 mt-1 w-full">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Rincian Cucian & Harga</label>
             
             {cucianList.map((cucian) => (
-              <div key={cucian.id} className="grid grid-cols-[0.8fr_2fr_2fr_1.5fr_auto] gap-2 items-center animate-in fade-in slide-in-from-top-2 duration-300">
+              <div key={cucian.id} className="grid grid-cols-[0.8fr_2.5fr_2.5fr_1.8fr_auto] gap-2 items-center animate-in fade-in slide-in-from-top-2 duration-300">
                 
                 <Input 
                   value={cucian.qty}
@@ -152,14 +169,14 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
                 <Input 
                   value={cucian.item}
                   onChange={(e) => handleChangeCucian(cucian.id, 'item', e.target.value)}
-                  placeholder="Barang (Cth: C Panjang)"
+                  placeholder="Barang (C Panjang)"
                   className="h-[48px] rounded-[14px] bg-[#DFE8FF] border-[#2F56A6] text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm px-3"
                 />
 
                 <Input 
                   value={cucian.jenisCucian}
                   onChange={(e) => handleChangeCucian(cucian.id, 'jenisCucian', e.target.value)}
-                  placeholder="Proses (Cth: Bio Stone)"
+                  placeholder="Proses (Bio Stone)"
                   className="h-[48px] rounded-[14px] bg-[#DFE8FF] border-[#2F56A6] text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm px-3"
                 />
                 

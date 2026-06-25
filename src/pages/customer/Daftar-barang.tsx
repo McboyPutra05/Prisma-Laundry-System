@@ -4,8 +4,25 @@ import { Search, Clock, User, MoreVertical, ChevronRight } from "lucide-react"
 import { CustomerNav } from "@/components/CustomerNav"
 import { ModalEditBarang } from "@/components/modals/customer/ModalEditBarang" 
 
+const getPaginationRange = (current: number, total: number) => {
+  const range: (number | string)[] = [];
+  if (total <= 5) {
+    for (let i = 1; i <= total; i++) range.push(i);
+  } else {
+    if (current <= 3) {
+      range.push(1, 2, 3, "...", total);
+    } else if (current >= total - 2) {
+      range.push(1, "...", total - 2, total - 1, total);
+    } else {
+      range.push(1, "...", current, "...", total);
+    }
+  }
+  return range;
+};
+
 export default function DaftarBarangCustomer() {
   const [allItems, setAllItems] = useState<any[]>([])
+  const [currentPage, setCurrentPage] = useState(1)
 
   const fetchDaftarBarang = useCallback(async () => {
     try {
@@ -64,6 +81,10 @@ export default function DaftarBarangCustomer() {
 
   const filters = ["Terbaru", "Belum diproses", "Sedang diproses", "Selesai"]
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeFilter, searchQuery]);
+
   const filteredItems = allItems.filter(item => {
     const matchStatus = activeFilter === "Terbaru" || item.status === activeFilter;
     const lowerQuery = searchQuery.toLowerCase();
@@ -73,7 +94,11 @@ export default function DaftarBarangCustomer() {
       item.date.toLowerCase().includes(lowerQuery); 
 
     return matchStatus && matchSearch;
-  })
+  });
+
+  const itemsPerPage = 15;
+  const totalPages = Math.ceil(filteredItems.length / itemsPerPage) || 1;
+  const paginatedItems = filteredItems.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   const getStatusStyle = (status: string) => {
     switch (status) {
@@ -140,14 +165,14 @@ export default function DaftarBarangCustomer() {
           </div>
 
           <div className="px-6 flex flex-col gap-4 pb-32 md:pb-10">
-            {filteredItems.length === 0 ? (
+            {paginatedItems.length === 0 ? (
               <div className="text-center py-10 text-gray-400 font-medium">
                 {searchQuery !== "" 
                   ? `Tidak ada barang yang cocok dengan "${searchQuery}"`
                   : "Tidak ada barang untuk status ini."}
               </div>
             ) : (
-              filteredItems.map((item, index) => {
+              paginatedItems.map((item, index) => {
                 const statusStyle = getStatusStyle(item.status) 
                 const validKeterangan = item.keteranganList?.filter((k: any) => k.qty || k.type) || [];
                 
@@ -229,11 +254,23 @@ export default function DaftarBarangCustomer() {
                 )
               })
             )}
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="flex justify-end gap-1.5 mt-4">
+                {getPaginationRange(currentPage, totalPages).map((pageNum, idx) => (
+                  <Page 
+                    key={idx} 
+                    number={pageNum} 
+                    active={pageNum === currentPage} 
+                    onClick={() => typeof pageNum === 'number' && setCurrentPage(pageNum)}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
-
-
 
       <ModalEditBarang 
         isOpen={isModalOpen} 
@@ -243,5 +280,28 @@ export default function DaftarBarangCustomer() {
       />
 
     </div>
+  )
+}
+
+function Page({ number, active, onClick }: { number: any, active?: boolean, onClick?: () => void }) {
+  if (number === "...") {
+    return (
+      <div className="w-9 h-9 flex items-center justify-center font-bold text-gray-400 text-[14px]">
+        {number}
+      </div>
+    )
+  }
+
+  return (
+    <button 
+      onClick={onClick}
+      className={`w-9 h-9 flex items-center justify-center rounded-[10px] font-bold text-[13px] transition-colors ${
+        active 
+        ? "bg-[#2F56A6] text-white shadow-sm" 
+        : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
+      }`}
+    >
+      {number}
+    </button>
   )
 }

@@ -3,8 +3,25 @@ import { AdminNav } from "@/components/AdminNav"
 import { AdminHeader } from "@/components/AdminHeader"
 import { useState, useEffect } from "react"
 
+const getPaginationRange = (current: number, total: number) => {
+  const range: (number | string)[] = [];
+  if (total <= 5) {
+    for (let i = 1; i <= total; i++) range.push(i);
+  } else {
+    if (current <= 3) {
+      range.push(1, 2, 3, "...", total);
+    } else if (current >= total - 2) {
+      range.push(1, "...", total - 2, total - 1, total);
+    } else {
+      range.push(1, "...", current, "...", total);
+    }
+  }
+  return range;
+};
+
 export default function AdminDashboard() {
   const [rows, setRows] = useState<any[]>([])
+  const [currentPage, setCurrentPage] = useState(1)
 
   const [summary, setSummary] = useState({
     totalCustomer: 0,
@@ -92,6 +109,10 @@ export default function AdminDashboard() {
     }).format(angka);
   }
 
+  const itemsPerPage = 20;
+  const totalPages = Math.ceil(rows.length / itemsPerPage) || 1;
+  const paginatedRows = rows.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
       <AdminNav />
@@ -153,8 +174,8 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.length > 0 ? (
-                    rows.map((row, i) => {
+                  {paginatedRows.length > 0 ? (
+                    paginatedRows.map((row, i) => {
                       const statusStyle = getStatusStyle(row.status)
                       return (
                         <tr key={i} className="border-b border-gray-50 hover:bg-[#F8FAFC] transition-colors">
@@ -183,6 +204,19 @@ export default function AdminDashboard() {
               </table>
             </div>
           </div>
+
+          {totalPages > 1 && (
+            <div className="flex justify-end gap-1.5 mt-6">
+              {getPaginationRange(currentPage, totalPages).map((pageNum, idx) => (
+                <Page 
+                  key={idx} 
+                  number={pageNum} 
+                  active={pageNum === currentPage} 
+                  onClick={() => typeof pageNum === 'number' && setCurrentPage(pageNum)}
+                />
+              ))}
+            </div>
+          )}
 
         </div>
       </div>
@@ -225,5 +259,28 @@ function DashboardCard({
       </div>
       
     </div>
+  )
+}
+
+function Page({ number, active, onClick }: { number: any, active?: boolean, onClick?: () => void }) {
+  if (number === "...") {
+    return (
+      <div className="w-9 h-9 flex items-center justify-center font-bold text-gray-400 text-[14px]">
+        {number}
+      </div>
+    )
+  }
+
+  return (
+    <button 
+      onClick={onClick}
+      className={`w-9 h-9 flex items-center justify-center rounded-[10px] font-bold text-[13px] transition-colors ${
+        active 
+        ? "bg-[#2F56A6] text-white shadow-sm" 
+        : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
+      }`}
+    >
+      {number}
+    </button>
   )
 }
