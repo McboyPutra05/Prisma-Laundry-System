@@ -1,16 +1,17 @@
 import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { ClipboardList, CheckCircle2, PlayCircle } from "lucide-react"
+import { ClipboardList, CheckCircle2, PlayCircle, XCircle } from "lucide-react"
 
 interface ModalDetailBarangProps {
   isOpen: boolean
   onClose: () => void
   itemData: any
   onUpdateStatus?: () => void
+  onShowToast?: (message: string, type: 'success' | 'error') => void
 }
 
-export function ModalDetailBarang({ isOpen, onClose, itemData, onUpdateStatus }: ModalDetailBarangProps) {
+export function ModalDetailBarang({ isOpen, onClose, itemData, onUpdateStatus, onShowToast }: ModalDetailBarangProps) {
   if (!itemData) return null;
   const rincianList = itemData.keteranganList || [];
 
@@ -25,16 +26,16 @@ export function ModalDetailBarang({ isOpen, onClose, itemData, onUpdateStatus }:
       });
 
       if (response.ok) {
-        alert(`Status berhasil diubah menjadi ${newStatus}!`);
+        if (onShowToast) onShowToast(`Status berhasil diubah menjadi ${newStatus}!`, 'success');
         if (onUpdateStatus) onUpdateStatus();
         onClose();
       } else {
         const errorData = await response.json();
-        alert(`Gagal mengubah status: ${errorData.error || "Server error"}`);
+        if (onShowToast) onShowToast(`Gagal mengubah status: ${errorData.error || "Server error"}`, 'error');
       }
     } catch (error) {
       console.error("Terjadi kesalahan:", error);
-      alert("Gagal terhubung ke server.");
+      if (onShowToast) onShowToast("Gagal terhubung ke server.", "error");
     }
   };
 
@@ -99,37 +100,42 @@ export function ModalDetailBarang({ isOpen, onClose, itemData, onUpdateStatus }:
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 mt-8 pt-2">
-          {itemData.status !== "Selesai" && (
-            <div className="flex gap-3 w-full">
+        <div className="flex gap-3 mt-8 pt-2">
+          {itemData.status !== "Selesai" ? (
+            <>
+              <Button 
+                onClick={onClose}
+                className="w-1/2 h-[52px] bg-[#E3E3E3] hover:bg-[#D4D4D4] text-[#555555] rounded-xl font-bold text-[15px] shadow-sm transition-all active:scale-95"
+              >
+                Kembali
+              </Button>
               {itemData.status === "Belum diproses" && (
                 <Button 
                   onClick={() => handleUpdateStatus("Diproses")}
-                  className="w-1/2 h-[52px] bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded-xl font-bold text-[15px] shadow-md transition-all active:scale-95 flex items-center gap-2"
+                  className="w-1/2 h-[52px] bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded-xl font-bold text-[15px] shadow-md transition-all active:scale-95 flex items-center justify-center gap-2"
                 >
                   <PlayCircle size={18} strokeWidth={2.5} />
                   Proses
                 </Button>
               )}
-
               {itemData.status === "Sedang diproses" && (
                 <Button 
                   onClick={() => handleUpdateStatus("Selesai")}
-                  className="w-full h-[52px] bg-[#10B981] hover:bg-[#059669] text-white rounded-xl font-bold text-[15px] shadow-md transition-all active:scale-95 flex items-center gap-2"
+                  className="w-1/2 h-[52px] bg-[#10B981] hover:bg-[#059669] text-white rounded-xl font-bold text-[15px] shadow-md transition-all active:scale-95 flex items-center justify-center gap-2"
                 >
                   <CheckCircle2 size={18} strokeWidth={2.5} />
                   Selesai
                 </Button>
               )}
-            </div>
+            </>
+          ) : (
+            <Button 
+              onClick={onClose}
+              className="w-full h-[52px] bg-[#E3E3E3] hover:bg-[#D4D4D4] text-[#555555] rounded-xl font-bold text-[15px] shadow-sm transition-all active:scale-95"
+            >
+              Kembali
+            </Button>
           )}
-
-          <Button 
-            onClick={onClose}
-            className="w-full h-[52px] bg-[#E3E3E3] hover:bg-[#D4D4D4] text-[#555555] rounded-xl font-bold text-[15px] shadow-sm transition-all active:scale-95"
-          >
-            Tutup
-          </Button>
         </div>
 
       </DialogContent>

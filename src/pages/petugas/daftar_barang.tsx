@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback } from "react"
 import { Input } from "@/components/ui/input"
-import { Search, Clock, User, Plus, MoreVertical, ChevronRight } from "lucide-react"
+import { Search, Clock, User, Plus, MoreVertical, ChevronRight, ChevronLeft } from "lucide-react"
 import { PetugasNav } from "@/components/PetugasNav"
 import { ModalDetailBarang } from "@/components/modals/petugas/ModalDetailBarang" 
 import { ModalInputBon } from "@/components/modals/petugas/ModalInputBon"
+import { Toast } from "@/components/Toast"
 
 const getPaginationRange = (current: number, total: number) => {
   const range: (number | string)[] = [];
@@ -24,6 +25,7 @@ const getPaginationRange = (current: number, total: number) => {
 export default function DaftarBarangPetugas() {
   const [allItems, setAllItems] = useState<any[]>([])
   const [currentPage, setCurrentPage] = useState(1)
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
 
   const fetchDaftarBarang = useCallback(async () => {
     try {
@@ -256,7 +258,14 @@ export default function DaftarBarangPetugas() {
 
             {/* Pagination Controls */}
             {totalPages > 1 && (
-              <div className="flex justify-end gap-1.5 mt-4">
+              <div className="flex justify-end items-center gap-1.5 mt-4">
+                <button
+                  onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                  disabled={currentPage === 1}
+                  className="w-9 h-9 flex items-center justify-center rounded-[10px] bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  <ChevronLeft size={16} strokeWidth={2.5} />
+                </button>
                 {getPaginationRange(currentPage, totalPages).map((pageNum, idx) => (
                   <Page 
                     key={idx} 
@@ -265,6 +274,13 @@ export default function DaftarBarangPetugas() {
                     onClick={() => typeof pageNum === 'number' && setCurrentPage(pageNum)}
                   />
                 ))}
+                <button
+                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                  disabled={currentPage === totalPages}
+                  className="w-9 h-9 flex items-center justify-center rounded-[10px] bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  <ChevronRight size={16} strokeWidth={2.5} />
+                </button>
               </div>
             )}
           </div>
@@ -283,12 +299,21 @@ export default function DaftarBarangPetugas() {
         onClose={() => setIsModalOpen(false)} 
         itemData={selectedItem} 
         onUpdateStatus={fetchDaftarBarang}
+        onShowToast={(message, type) => setToast({ message, type })}
       />
 
       <ModalInputBon
         isOpen={isInputBonOpen}
         onClose={() => setIsInputBonOpen(false)}
       />
+
+      {toast && (
+        <Toast 
+          message={toast.message} 
+          type={toast.type} 
+          onClose={() => setToast(null)} 
+        />
+      )}
 
     </div>
   )

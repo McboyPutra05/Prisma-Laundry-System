@@ -1,4 +1,4 @@
-import { Users, Receipt, Wallet, ClipboardList } from "lucide-react"
+import { Users, Receipt, Wallet, ClipboardList, ChevronLeft, ChevronRight } from "lucide-react"
 import { AdminNav } from "@/components/AdminNav"
 import { AdminHeader } from "@/components/AdminHeader"
 import { useState, useEffect } from "react"
@@ -206,7 +206,14 @@ export default function AdminDashboard() {
           </div>
 
           {totalPages > 1 && (
-            <div className="flex justify-end gap-1.5 mt-6">
+            <div className="flex justify-end items-center gap-1.5 mt-6">
+              <button
+                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+                className="w-9 h-9 flex items-center justify-center rounded-[10px] bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronLeft size={16} strokeWidth={2.5} />
+              </button>
               {getPaginationRange(currentPage, totalPages).map((pageNum, idx) => (
                 <Page 
                   key={idx} 
@@ -215,6 +222,13 @@ export default function AdminDashboard() {
                   onClick={() => typeof pageNum === 'number' && setCurrentPage(pageNum)}
                 />
               ))}
+              <button
+                onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                disabled={currentPage === totalPages}
+                className="w-9 h-9 flex items-center justify-center rounded-[10px] bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronRight size={16} strokeWidth={2.5} />
+              </button>
             </div>
           )}
 
