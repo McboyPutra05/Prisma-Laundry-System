@@ -157,7 +157,7 @@ export default function TagihanAdmin() {
                         key={row.no} 
                         className="border-b border-gray-100 transition-colors duration-150 hover:bg-blue-50/30 bg-white"
                       >
-                        <td className="px-5 py-4 text-center text-gray-700 font-medium">{row.no}</td>
+                        <td className="px-5 py-4 text-center text-gray-700 font-medium">{i + 1}</td>
                         <td className="px-5 py-4 text-left font-bold text-[#1A1A1A]">{row.customer}</td>
                         <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.jan}</td>
                         <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.feb}</td>

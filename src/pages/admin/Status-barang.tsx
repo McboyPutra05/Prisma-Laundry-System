@@ -199,13 +199,14 @@ export default function StatusBarangAdmin() {
                   {paginatedRows.length > 0 ? (
                     paginatedRows.map((row, i) => {
                       const statusStyle = getStatusStyle(row.status)
+                      const rowNo = (currentPage - 1) * itemsPerPage + i + 1
                       
                       // Filter keterangan yang valid
                       const validKeterangan = row.cucianList?.filter((k: any) => k.qty || k.type) || [];
 
                       return (
                         <tr key={i} className="border-b border-gray-50 hover:bg-[#F8FAFC] transition-colors">
-                          <td className="p-4 text-[14px] font-bold text-[#1A1A1A] text-center border-r border-gray-100">{row.no}</td>
+                          <td className="p-4 text-[14px] font-bold text-[#1A1A1A] text-center border-r border-gray-100">{rowNo}</td>
                           <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.tanggal}</td>
                           <td className="p-4 text-[14px] font-bold text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.customer}</td>
                           <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.barang}</td>
