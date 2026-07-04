@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
 import { 
   Home, 
   ClipboardList, 
@@ -14,6 +14,7 @@ import {
 } from "lucide-react"
 
 export function AdminNav() {
+  const navigate = useNavigate()
   const [isMobileOpen, setIsMobileOpen] = useState(false)
   const menus = [
     { title: "Dashboard", icon: <Home size={22} />, route: "/admin/dashboard" },
@@ -53,7 +54,8 @@ export function AdminNav() {
       <div className="p-6 border-t border-gray-100 flex-shrink-0">
         <button 
           onClick={() => {
-            console.log("Keluar / Logout")
+            localStorage.clear()
+            navigate({ to: "/login" })
           }}
           className="flex items-center gap-3 font-bold text-[16px] text-[#E02424] hover:bg-red-50 px-4 py-3 rounded-[12px] transition-colors w-full cursor-pointer"
         >
