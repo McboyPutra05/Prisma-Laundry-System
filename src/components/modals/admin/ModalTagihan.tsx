@@ -144,7 +144,7 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
             <div className="flex flex-col gap-1.5">
               <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">No. Celana</label>
               <Input 
-                placeholder="Cth: 32" 
+                placeholder="Cth: no besar/no kecil" 
                 value={noCelana}
                 onChange={(e) => setNoCelana(e.target.value)}
                 className="h-[48px] rounded-[14px] bg-white border-gray-300 text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm"
@@ -155,50 +155,83 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
           <div className="flex flex-col gap-3 mt-1 w-full">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Rincian Cucian & Harga</label>
             
-            {cucianList.map((cucian) => (
-              <div key={cucian.id} className="grid grid-cols-[0.8fr_2.5fr_2.5fr_1.8fr_auto] gap-2 items-center animate-in fade-in slide-in-from-top-2 duration-300">
-                
-                <Input 
-                  value={cucian.qty}
-                  onChange={(e) => handleChangeCucian(cucian.id, 'qty', e.target.value)}
-                  placeholder="Qty"
-                  type="number"
-                  className="h-[48px] rounded-[14px] bg-[#DFE8FF] border-[#2F56A6] text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm px-3 text-center"
-                />
-                
-                <Input 
-                  value={cucian.item}
-                  onChange={(e) => handleChangeCucian(cucian.id, 'item', e.target.value)}
-                  placeholder="Barang (C Panjang)"
-                  className="h-[48px] rounded-[14px] bg-[#DFE8FF] border-[#2F56A6] text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm px-3"
-                />
+            {cucianList.map((cucian, idx) => (
+              <div 
+                key={cucian.id} 
+                className="relative bg-white sm:bg-transparent p-4 sm:p-0 rounded-2xl border border-gray-100 sm:border-none shadow-sm sm:shadow-none grid grid-cols-1 sm:grid-cols-[0.8fr_2.5fr_2.5fr_1.8fr_auto] gap-2.5 sm:gap-2 items-center animate-in fade-in slide-in-from-top-2 duration-300"
+              >
+                {/* Header for mobile view */}
+                <div className="flex sm:hidden justify-between items-center mb-1 pb-1.5 border-b border-gray-100">
+                  <span className="font-bold text-[13px] text-[#2F56A6]">Item Rincian #{idx + 1}</span>
+                  {cucianList.length > 1 && (
+                    <button 
+                      onClick={() => handleHapusCucian(cucian.id)}
+                      className="text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition-colors flex items-center gap-1 text-[12px] font-bold"
+                    >
+                      <Trash2 size={16} /> Hapus
+                    </button>
+                  )}
+                </div>
 
-                <Input 
-                  value={cucian.jenisCucian}
-                  onChange={(e) => handleChangeCucian(cucian.id, 'jenisCucian', e.target.value)}
-                  placeholder="Proses (Bio Stone)"
-                  className="h-[48px] rounded-[14px] bg-[#DFE8FF] border-[#2F56A6] text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm px-3"
-                />
+                {/* Content grid for mobile */}
+                <div className="grid grid-cols-2 sm:contents gap-2.5">
+                  <div className="flex flex-col sm:block gap-1">
+                    <span className="sm:hidden text-[11px] font-bold text-gray-500 ml-0.5">Qty</span>
+                    <Input 
+                      value={cucian.qty}
+                      onChange={(e) => handleChangeCucian(cucian.id, 'qty', e.target.value)}
+                      placeholder="Qty"
+                      type="number"
+                      className="h-[48px] rounded-[14px] bg-[#DFE8FF] border-[#2F56A6] text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm px-3 text-center w-full"
+                    />
+                  </div>
+                  
+                  <div className="flex flex-col sm:block gap-1">
+                    <span className="sm:hidden text-[11px] font-bold text-gray-500 ml-0.5">Barang</span>
+                    <Input 
+                      value={cucian.item}
+                      onChange={(e) => handleChangeCucian(cucian.id, 'item', e.target.value)}
+                      placeholder="Barang (C Panjang)"
+                      className="h-[48px] rounded-[14px] bg-[#DFE8FF] border-[#2F56A6] text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm px-3 w-full"
+                    />
+                  </div>
+
+                  <div className="flex flex-col sm:block gap-1">
+                    <span className="sm:hidden text-[11px] font-bold text-gray-500 ml-0.5">Proses</span>
+                    <Input 
+                      value={cucian.jenisCucian}
+                      onChange={(e) => handleChangeCucian(cucian.id, 'jenisCucian', e.target.value)}
+                      placeholder="Proses (Bio Stone)"
+                      className="h-[48px] rounded-[14px] bg-[#DFE8FF] border-[#2F56A6] text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm px-3 w-full"
+                    />
+                  </div>
+                  
+                  <div className="flex flex-col sm:block gap-1">
+                    <span className="sm:hidden text-[11px] font-bold text-gray-500 ml-0.5">Harga</span>
+                    <Input 
+                      value={cucian.harga}
+                      onChange={(e) => handleChangeCucian(cucian.id, 'harga', e.target.value)}
+                      placeholder="Harga (Rp)"
+                      type="number"
+                      className="h-[48px] rounded-[14px] bg-[#DFE8FF] border-[#2F56A6] text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm px-3 w-full"
+                    />
+                  </div>
+                </div>
                 
-                <Input 
-                  value={cucian.harga}
-                  onChange={(e) => handleChangeCucian(cucian.id, 'harga', e.target.value)}
-                  placeholder="Harga (Rp)"
-                  type="number"
-                  className="h-[48px] rounded-[14px] bg-[#DFE8FF] border-[#2F56A6] text-[#1A1A1A] font-medium focus-visible:ring-1 focus-visible:ring-[#2F56A6] shadow-sm px-3"
-                />
-                
-                {cucianList.length > 1 ? (
-                  <button 
-                    onClick={() => handleHapusCucian(cucian.id)}
-                    className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors flex-shrink-0"
-                    title="Hapus baris"
-                  >
-                    <Trash2 size={20} />
-                  </button>
-                ) : (
-                  <div className="w-[36px]" /> 
-                )}
+                {/* Delete button for desktop */}
+                <div className="hidden sm:block">
+                  {cucianList.length > 1 ? (
+                    <button 
+                      onClick={() => handleHapusCucian(cucian.id)}
+                      className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                      title="Hapus baris"
+                    >
+                      <Trash2 size={20} />
+                    </button>
+                  ) : (
+                    <div className="w-[36px]" /> 
+                  )}
+                </div>
               </div>
             ))}
 
