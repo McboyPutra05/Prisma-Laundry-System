@@ -130,11 +130,11 @@ export default function Login() {
         </div>
       </div>
 
-      <div className="w-full md:w-1/2 flex items-center justify-center p-10 md:p-20">
+      <div className="w-full md:w-1/2 flex items-center justify-center p-4 md:p-20">
         <img
-          src="/images/Ilustrasi-login.png"
+          src="/images/icon-login.png"
           alt="Login Illustration"
-          className="w-[80%] md:w-[95%] max-w-full"
+          className="w-[90%] md:w-[95%] max-w-full"
         />
       </div>
     </div>
