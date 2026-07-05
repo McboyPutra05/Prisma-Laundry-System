@@ -18,10 +18,12 @@ export function ModalPembayaran({ isOpen, onClose, onSuccess }: ModalPembayaranP
   })
 
   const [customers, setCustomers] = useState<{id: string, name: string}[]>([])
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
     if (isOpen) {
       setFormData({ customer_id: "", tanggal: "", nominal: "", metode: "Transfer", keterangan: "" })
+      setIsSubmitting(false)
       
       fetch("http://localhost:8080/api/v1/customers")
         .then(res => res.json())
@@ -44,6 +46,9 @@ export function ModalPembayaran({ isOpen, onClose, onSuccess }: ModalPembayaranP
       return
     }
 
+    if (isSubmitting) return
+    setIsSubmitting(true)
+
     try {
       const payload = {
         ...formData,
@@ -61,10 +66,12 @@ export function ModalPembayaran({ isOpen, onClose, onSuccess }: ModalPembayaranP
         onSuccess()
       } else {
         alert("Gagal menyimpan data.")
+        setIsSubmitting(false)
       }
     } catch (error) {
       console.error(error)
       alert("Terjadi kesalahan jaringan.")
+      setIsSubmitting(false)
     }
   }
 
@@ -147,9 +154,10 @@ export function ModalPembayaran({ isOpen, onClose, onSuccess }: ModalPembayaranP
           </button>
           <button 
             onClick={handleSimpan}
-            className="w-[46%] h-[52px] bg-[#0A52C6] hover:bg-[#08419e] text-white rounded-[14px] font-bold text-[15px] shadow-sm transition-all active:scale-95"
+            disabled={isSubmitting}
+            className="w-[46%] h-[52px] bg-[#0A52C6] hover:bg-[#08419e] disabled:opacity-50 text-white rounded-[14px] font-bold text-[15px] shadow-sm transition-all active:scale-95"
           >
-            Simpan Data
+            {isSubmitting ? "Menyimpan..." : "Simpan Data"}
           </button>
         </div>
 

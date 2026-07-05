@@ -17,6 +17,7 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
   const [merk, setMerk] = useState("")
   const [kodePo, setKodePo] = useState("")
   const [noCelana, setNoCelana] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const [cucianList, setCucianList] = useState([
     { id: 1, qty: "", item: "", jenisCucian: "", harga: "" }
@@ -29,6 +30,7 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
       setKodePo("")
       setNoCelana("")
       setCucianList([{ id: Date.now(), qty: "", item: "", jenisCucian: "", harga: "" }])
+      setIsSubmitting(false)
     }
   }, [isOpen])
 
@@ -57,6 +59,9 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
       return
     }
 
+    if (isSubmitting) return
+    setIsSubmitting(true)
+
     const payload = {
       customer_id: customerId,
       tanggal: tanggal,
@@ -84,10 +89,12 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
         else onClose()
       } else {
         alert("Gagal menyimpan data ke server.")
+        setIsSubmitting(false)
       }
     } catch (error) {
       alert("Terjadi kesalahan jaringan.")
       console.error(error)
+      setIsSubmitting(false)
     }
   }
 
@@ -257,9 +264,10 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
           </Button>
           <Button 
             onClick={handleSubmit}
-            className="w-[45%] h-[52px] bg-[#0A52C6] hover:bg-[#08419e] text-white rounded-full font-bold text-[15px] shadow-md transition-all active:scale-95"
+            disabled={isSubmitting}
+            className="w-[45%] h-[52px] bg-[#0A52C6] hover:bg-[#08419e] disabled:opacity-50 text-white rounded-full font-bold text-[15px] shadow-md transition-all active:scale-95"
           >
-            Selesai
+            {isSubmitting ? "Menyimpan..." : "Selesai"}
           </Button>
         </div>
 

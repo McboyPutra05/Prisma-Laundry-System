@@ -19,6 +19,7 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
   const [jenisCucian, setJenisCucian] = useState("")
 
   const [customerList, setCustomerList] = useState<any[]>([])
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   // Reset form tiap kali modal dibuka
   useEffect(() => {
@@ -30,6 +31,7 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
       setQty("")
       setKode("")
       setJenisCucian("")
+      setIsSubmitting(false)
 
       const fetchCustomers = async () => {
         try {
@@ -53,6 +55,9 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
       alert("Mohon lengkapi semua data wajib!")
       return
     }
+
+    if (isSubmitting) return
+    setIsSubmitting(true)
 
     const selectedCustomerObj = customerList.find((c: any) => c.name === customer || c.customer_name === customer)
     const customerId = selectedCustomerObj ? selectedCustomerObj.id : 0
@@ -82,9 +87,11 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
         onClose()   
       } else {
         console.error("Gagal menambahkan data barang")
+        setIsSubmitting(false)
       }
     } catch (error) {
       console.error("Terjadi kesalahan:", error)
+      setIsSubmitting(false)
     }
   }
 
@@ -199,9 +206,10 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
           </button>
           <button 
             onClick={handleSubmit}
-            className="w-[45%] h-[52px] bg-[#0A52C6] hover:bg-[#08419e] text-white rounded-full font-bold text-[15px] shadow-md transition-all active:scale-95 outline-none"
+            disabled={isSubmitting}
+            className="w-[45%] h-[52px] bg-[#0A52C6] hover:bg-[#08419e] disabled:opacity-50 text-white rounded-full font-bold text-[15px] shadow-md transition-all active:scale-95 outline-none"
           >
-            Tambah Data
+            {isSubmitting ? "Menyimpan..." : "Tambah Data"}
           </button>
         </div>
 

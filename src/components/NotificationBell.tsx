@@ -24,6 +24,9 @@ export function NotificationBell({ customerIdOverride }: { customerIdOverride?: 
   }
 
   useEffect(() => {
+    const token = localStorage.getItem("token")
+    if (!token) return
+
     fetchNotifications()
     const interval = setInterval(fetchNotifications, 5000)
     return () => clearInterval(interval)
