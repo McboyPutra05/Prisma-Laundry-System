@@ -6,13 +6,15 @@ interface ModalCustomerProps {
   isOpen: boolean
   onClose: () => void
   onSuccess: () => void 
+  onShowToast?: (message: string, type: 'success' | 'error') => void
 }
 
-export function ModalCustomer({ isOpen, onClose, onSuccess }: ModalCustomerProps) {
+export function ModalCustomer({ isOpen, onClose, onSuccess, onShowToast }: ModalCustomerProps) {
   const [nama, setNama] = useState("")
   const [noWa, setNoWa] = useState("")
   const [password, setPassword] = useState("")
   const [billingCycle, setBillingCycle] = useState("Bulanan")
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   // Reset form tiap kali modal dibuka
   useEffect(() => {
@@ -21,15 +23,20 @@ export function ModalCustomer({ isOpen, onClose, onSuccess }: ModalCustomerProps
       setNoWa("")
       setPassword("")
       setBillingCycle("Bulanan")
+      setIsSubmitting(false)
     }
   }, [isOpen])
 
   const handleSubmit = async () => {
     // 1. Validasi input sederhana
     if (!nama || !noWa || !password) {
-      alert("Harap isi semua kolom!");
+      if (onShowToast) onShowToast("Harap isi semua kolom!", "error")
+      else alert("Harap isi semua kolom!");
       return;
     }
+
+    if (isSubmitting) return
+    setIsSubmitting(true)
 
     try {
       const payload = {
@@ -53,16 +60,20 @@ export function ModalCustomer({ isOpen, onClose, onSuccess }: ModalCustomerProps
       const result = await response.json();
 
       if (response.ok) {
-        alert("Berhasil simpan data!");
+        if (onShowToast) onShowToast("Berhasil simpan data!", "success")
         onSuccess();
         onClose();
       } else {
-        alert("Gagal Simpan: " + (result.error || "Terjadi kesalahan di server"));
+        if (onShowToast) onShowToast("Gagal Simpan: " + (result.error || "Terjadi kesalahan di server"), "error")
+        else alert("Gagal Simpan: " + (result.error || "Terjadi kesalahan di server"));
         console.error("Detail Error:", result);
+        setIsSubmitting(false)
       }
     } catch (error) {
-      alert("Tidak bisa terhubung ke server Golang. Pastikan backend sudah jalan!");
+      if (onShowToast) onShowToast("Tidak bisa terhubung ke server Golang. Pastikan backend sudah jalan!", "error")
+      else alert("Tidak bisa terhubung ke server Golang. Pastikan backend sudah jalan!");
       console.error("Kesalahan Jaringan:", error);
+      setIsSubmitting(false)
     }
   }
 
@@ -140,9 +151,10 @@ export function ModalCustomer({ isOpen, onClose, onSuccess }: ModalCustomerProps
           </button>
           <button 
             onClick={handleSubmit}
-            className="w-[45%] h-[52px] bg-[#0A52C6] hover:bg-[#08419e] text-white rounded-full font-bold text-[15px] shadow-md transition-all active:scale-95 outline-none"
+            disabled={isSubmitting}
+            className="w-[45%] h-[52px] bg-[#0A52C6] hover:bg-[#08419e] disabled:opacity-50 text-white rounded-full font-bold text-[15px] shadow-md transition-all active:scale-95 outline-none"
           >
-            Tambah customer
+            {isSubmitting ? "Menyimpan..." : "Tambah customer"}
           </button>
         </div>
 
