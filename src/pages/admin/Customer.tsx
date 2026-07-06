@@ -3,11 +3,13 @@ import { Search, Plus, Briefcase, Users, User, RefreshCw } from "lucide-react"
 import { AdminNav } from "@/components/AdminNav"
 import { AdminHeader } from "@/components/AdminHeader"
 import { ModalCustomer } from "@/components/modals/admin/ModalCustomer"
+import { Toast } from "@/components/Toast"
 
 export default function CustomerAdmin() {
   const [customers, setCustomers] = useState<any[]>([])
   const [searchQuery, setSearchQuery] = useState("")
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
 
   const fetchCustomers = async () => {
     try {
@@ -135,7 +137,18 @@ export default function CustomerAdmin() {
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
         onSuccess={fetchCustomers} 
+        onShowToast={(message, type) => {
+          setToast({ message, type })
+        }}
       />
+
+      {toast && (
+        <Toast 
+          message={toast.message} 
+          type={toast.type} 
+          onClose={() => setToast(null)} 
+        />
+      )}
 
     </div>
   )
