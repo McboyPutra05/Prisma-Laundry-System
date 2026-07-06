@@ -5,10 +5,13 @@ import { Edit, Trash2 } from "lucide-react"
 interface ModalObatProps {
   isOpen: boolean
   onClose: () => void
+  onSuccess?: () => void
+  onShowToast?: (message: string, type: 'success' | 'error') => void
 }
 
-export function ModalObat({ isOpen, onClose }: ModalObatProps) {
+export function ModalObat({ isOpen, onClose, onSuccess, onShowToast }: ModalObatProps) {
   const [tanggal, setTanggal] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const [obatList, setObatList] = useState([
     { id: 1, jenis: "", banyak: "" }
@@ -18,6 +21,7 @@ export function ModalObat({ isOpen, onClose }: ModalObatProps) {
     if (isOpen) {
       setTanggal("")
       setObatList([{ id: Date.now(), jenis: "", banyak: "" }])
+      setIsSubmitting(false)
     }
   }, [isOpen])
 
@@ -42,13 +46,17 @@ export function ModalObat({ isOpen, onClose }: ModalObatProps) {
 
   const handleSubmit = async () => {
     if (!tanggal) {
-      alert("Tanggal tidak boleh kosong!");
+      if (onShowToast) onShowToast("Tanggal tidak boleh kosong!", "error")
+      else alert("Tanggal tidak boleh kosong!");
       return;
     }
 
-    const parts = tanggal.split("/");
+    const delimiter = tanggal.includes("-") ? "-" : "/";
+    const parts = tanggal.split(delimiter);
     let namaBulan = "Januari"; // Default
     if (parts.length === 3) {
+      // If YYYY-MM-DD (type="date"): parts[1] is the month
+      // If DD/MM/YYYY (type="text" fallback): parts[1] is the month
       const monthIndex = parseInt(parts[1], 10) - 1;
       const daftarBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
       if (monthIndex >= 0 && monthIndex <= 11) {
@@ -65,9 +73,13 @@ export function ModalObat({ isOpen, onClose }: ModalObatProps) {
       }));
 
     if (validItems.length === 0) {
-      alert("Minimal isi 1 jenis obat!");
+      if (onShowToast) onShowToast("Minimal isi 1 jenis obat!", "error")
+      else alert("Minimal isi 1 jenis obat!");
       return;
     }
+
+    if (isSubmitting) return
+    setIsSubmitting(true)
 
     const payload = {
       bulan: namaBulan,
@@ -85,14 +97,19 @@ export function ModalObat({ isOpen, onClose }: ModalObatProps) {
       const result = await response.json();
 
       if (response.ok) {
-        alert("Data obat berhasil disimpan!");
-        onClose();
+        if (onShowToast) onShowToast("Data obat berhasil disimpan!", "success")
+        if (onSuccess) onSuccess()
+        else onClose();
       } else {
-        alert("Gagal simpan data: " + (result.error || "Server error"));
+        if (onShowToast) onShowToast("Gagal simpan data: " + (result.error || "Server error"), "error")
+        else alert("Gagal simpan data: " + (result.error || "Server error"));
+        setIsSubmitting(false)
       }
     } catch (error) {
-      alert("Gagal terhubung ke backend Golang!");
+      if (onShowToast) onShowToast("Gagal terhubung ke backend Golang!", "error")
+      else alert("Gagal terhubung ke backend Golang!");
       console.error(error);
+      setIsSubmitting(false)
     }
   }
 
@@ -112,8 +129,7 @@ export function ModalObat({ isOpen, onClose }: ModalObatProps) {
           <div className="flex flex-col gap-1.5">
             <label className="text-[#1A1A1A] font-bold text-[14px] md:text-[15px] ml-1">Tanggal</label>
             <input 
-              type="text" 
-              placeholder="cth: 15/02/2026"
+              type="date" 
               value={tanggal}
               onChange={(e) => setTanggal(e.target.value)}
               className="h-[44px] md:h-[48px] px-3 md:px-4 rounded-[12px] md:rounded-[14px] bg-white border border-gray-300 text-[#1A1A1A] text-[13px] md:text-[15px] font-medium outline-none focus-visible:ring-1 focus-visible:ring-[#2F56A6] focus-visible:border-[#2F56A6] shadow-sm transition-all"
@@ -176,9 +192,10 @@ export function ModalObat({ isOpen, onClose }: ModalObatProps) {
           </button>
           <button 
             onClick={handleSubmit}
-            className="w-[45%] h-[46px] md:h-[52px] bg-[#0A52C6] hover:bg-[#08419e] text-white rounded-full font-bold text-[14px] md:text-[15px] shadow-md transition-all active:scale-95 outline-none"
+            disabled={isSubmitting}
+            className="w-[45%] h-[46px] md:h-[52px] bg-[#0A52C6] hover:bg-[#08419e] disabled:opacity-50 text-white rounded-full font-bold text-[14px] md:text-[15px] shadow-md transition-all active:scale-95 outline-none"
           >
-            Tambah Data
+            {isSubmitting ? "Menyimpan..." : "Tambah Data"}
           </button>
         </div>
 
