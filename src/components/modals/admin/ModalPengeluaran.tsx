@@ -5,14 +5,17 @@ import { Edit, X } from "lucide-react"
 interface ModalPengeluaranProps {
   isOpen: boolean
   onClose: () => void
+  onSuccess?: () => void
+  onShowToast?: (message: string, type: 'success' | 'error') => void
 }
 
-export function ModalPengeluaran({ isOpen, onClose }: ModalPengeluaranProps) {
+export function ModalPengeluaran({ isOpen, onClose, onSuccess, onShowToast }: ModalPengeluaranProps) {
   const [tanggal, setTanggal] = useState("")
   const [total, setTotal] = useState("")
   
   const [barangInput, setBarangInput] = useState("")
   const [barangList, setBarangList] = useState<string[]>([])
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
     if (isOpen) {
@@ -20,6 +23,7 @@ export function ModalPengeluaran({ isOpen, onClose }: ModalPengeluaranProps) {
       setTotal("")
       setBarangInput("")
       setBarangList([]) 
+      setIsSubmitting(false)
     }
   }, [isOpen])
 
@@ -38,14 +42,29 @@ export function ModalPengeluaran({ isOpen, onClose }: ModalPengeluaranProps) {
   }
 
   const handleSubmit = async () => {
-    if (!tanggal || barangList.length === 0 || !total) {
-      alert("Harap isi tanggal, minimal 1 barang, dan total pengeluaran!");
-      return;
+    // Jalankan auto-add barang jika ada teks yang belum ditekan Enter
+    let finalBarangList = [...barangList]
+    if (barangInput.trim() !== "") {
+      if (!finalBarangList.includes(barangInput.trim())) {
+        finalBarangList.push(barangInput.trim())
+      }
     }
 
-    const parts = tanggal.split("/");
+    if (!tanggal || finalBarangList.length === 0 || !total) {
+      if (onShowToast) onShowToast("Harap isi tanggal, minimal 1 barang, dan total pengeluaran!", "error")
+      else alert("Harap isi tanggal, minimal 1 barang, dan total pengeluaran!")
+      return
+    }
+
+    if (isSubmitting) return
+    setIsSubmitting(true)
+
+    const delimiter = tanggal.includes("-") ? "-" : "/";
+    const parts = tanggal.split(delimiter);
     let namaBulan = "Januari";
     if (parts.length === 3) {
+      // If YYYY-MM-DD (type="date"): parts[1] is the month
+      // If DD/MM/YYYY (type="text" fallback): parts[1] is the month
       const monthIndex = parseInt(parts[1], 10) - 1;
       const daftarBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
       if (monthIndex >= 0 && monthIndex <= 11) {
@@ -56,7 +75,7 @@ export function ModalPengeluaran({ isOpen, onClose }: ModalPengeluaranProps) {
     const payload = {
       bulan: namaBulan,
       tanggal: tanggal,
-      barang: barangList.join(", "),
+      barang: finalBarangList.join(", "),
       total: total
     };
 
@@ -70,14 +89,19 @@ export function ModalPengeluaran({ isOpen, onClose }: ModalPengeluaranProps) {
       const result = await response.json();
 
       if (response.ok) {
-        alert("Data pengeluaran berhasil disimpan!");
-        onClose();
+        if (onShowToast) onShowToast("Data pengeluaran berhasil disimpan!", "success")
+        if (onSuccess) onSuccess()
+        else onClose();
       } else {
-        alert("Gagal simpan data: " + (result.error || "Server error"));
+        if (onShowToast) onShowToast("Gagal simpan data: " + (result.error || "Server error"), "error")
+        else alert("Gagal simpan data: " + (result.error || "Server error"));
+        setIsSubmitting(false)
       }
     } catch (error) {
-      alert("Gagal terhubung ke backend Golang!");
+      if (onShowToast) onShowToast("Gagal terhubung ke backend Golang!", "error")
+      else alert("Gagal terhubung ke backend Golang!");
       console.error(error);
+      setIsSubmitting(false)
     }
   }
 
@@ -98,8 +122,7 @@ export function ModalPengeluaran({ isOpen, onClose }: ModalPengeluaranProps) {
           <div className="flex flex-col gap-1.5">
             <label className="text-[#1A1A1A] font-bold text-[14px] md:text-[15px] ml-1">Tanggal</label>
             <input 
-              type="text" 
-              placeholder="cth: 01/02/2026"
+              type="date" 
               value={tanggal}
               onChange={(e) => setTanggal(e.target.value)}
               className="h-[44px] md:h-[48px] px-3 md:px-4 rounded-[12px] md:rounded-[14px] bg-white border border-gray-300 text-[#1A1A1A] text-[13px] md:text-[15px] font-medium outline-none focus-visible:ring-1 focus-visible:ring-[#2F56A6] focus-visible:border-[#2F56A6] shadow-sm transition-all"
@@ -153,9 +176,10 @@ export function ModalPengeluaran({ isOpen, onClose }: ModalPengeluaranProps) {
           </button>
           <button 
             onClick={handleSubmit}
-            className="w-[45%] h-[46px] md:h-[52px] bg-[#0A52C6] hover:bg-[#08419e] text-white rounded-full font-bold text-[14px] md:text-[15px] shadow-md transition-all active:scale-95 outline-none"
+            disabled={isSubmitting}
+            className="w-[45%] h-[46px] md:h-[52px] bg-[#0A52C6] hover:bg-[#08419e] disabled:opacity-50 text-white rounded-full font-bold text-[14px] md:text-[15px] shadow-md transition-all active:scale-95 outline-none"
           >
-            Tambah Data
+            {isSubmitting ? "Menyimpan..." : "Tambah Data"}
           </button>
         </div>
 
