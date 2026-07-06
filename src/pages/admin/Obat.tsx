@@ -3,6 +3,7 @@ import { Search, Plus, Download, Calendar } from "lucide-react";
 import { AdminNav } from "@/components/AdminNav";
 import { AdminHeader } from "@/components/AdminHeader";
 import { ModalObat } from "@/components/modals/admin/ModalObat";
+import { Toast } from "@/components/Toast";
 
 export default function ObatAdmin() {
   const data = [
@@ -13,6 +14,7 @@ export default function ObatAdmin() {
   const [searchText, setSearchText] = useState("");
   const [selectedBulan, setSelectedBulan] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   const filteredData = data.filter((bulan) => {
     const matchesSearch = bulan.toLowerCase().includes(searchText.toLowerCase());
@@ -118,7 +120,18 @@ export default function ObatAdmin() {
       <ModalObat 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
+        onShowToast={(message, type) => {
+          setToast({ message, type })
+        }}
       />
+
+      {toast && (
+        <Toast 
+          message={toast.message} 
+          type={toast.type} 
+          onClose={() => setToast(null)} 
+        />
+      )}
     </div>
   );
 }
