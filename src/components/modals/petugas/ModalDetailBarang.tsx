@@ -17,7 +17,7 @@ export function ModalDetailBarang({ isOpen, onClose, itemData, onUpdateStatus, o
 
   const handleUpdateStatus = async (newStatus: string) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/v1/status-barang/${itemData.id}/status`, {
+      const response = await fetch(`https://prisma-backend-production-8869.up.railway.app/api/v1/status-barang/${itemData.id}/status`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -57,6 +57,15 @@ export function ModalDetailBarang({ isOpen, onClose, itemData, onUpdateStatus, o
             <Input 
               readOnly 
               value={itemData.customer} 
+              className="h-[48px] rounded-[14px] bg-[#E3E3E3] border-[#B0B0B0] text-[#555555] font-bold focus-visible:ring-0 shadow-sm pointer-events-none"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Tukang Jahit</label>
+            <Input 
+              readOnly 
+              value={itemData.tukangJahit || "-"} 
               className="h-[48px] rounded-[14px] bg-[#E3E3E3] border-[#B0B0B0] text-[#555555] font-bold focus-visible:ring-0 shadow-sm pointer-events-none"
             />
           </div>

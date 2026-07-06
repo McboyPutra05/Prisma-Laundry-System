@@ -49,7 +49,7 @@ export function ModalCustomer({ isOpen, onClose, onSuccess, onShowToast }: Modal
 
       console.log("Mengirim data ke backend:", payload);
 
-      const response = await fetch("http://localhost:8080/api/v1/customers", {
+      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/customers", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

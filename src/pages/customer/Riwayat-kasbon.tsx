@@ -38,7 +38,7 @@ export default function RiwayatKasbonCustomer() {
     const fetchRiwayat = async () => {
       try {
         const response = await fetch(
-          `http://localhost:8080/api/v1/pembayaran/customer/${customerId}`,
+          `https://prisma-backend-production-8869.up.railway.app/api/v1/pembayaran/customer/${customerId}`,
         );
         const result = await response.json();
 

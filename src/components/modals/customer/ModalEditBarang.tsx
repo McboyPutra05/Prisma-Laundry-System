@@ -63,7 +63,7 @@ export function ModalEditBarang({ isOpen, onClose, itemData, onSuccess }: ModalE
     }
 
     try {
-      const response = await fetch(`http://localhost:8080/api/v1/status-barang/${itemData.id}/keterangan`, {
+      const response = await fetch(`https://prisma-backend-production-8869.up.railway.app/api/v1/status-barang/${itemData.id}/keterangan`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ keterangan: validData })

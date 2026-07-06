@@ -6,9 +6,10 @@ interface ModalPembayaranProps {
   isOpen: boolean
   onClose: () => void
   onSuccess: () => void
+  onShowToast?: (message: string, type: 'success' | 'error') => void
 }
 
-export function ModalPembayaran({ isOpen, onClose, onSuccess }: ModalPembayaranProps) {
+export function ModalPembayaran({ isOpen, onClose, onSuccess, onShowToast }: ModalPembayaranProps) {
   const [formData, setFormData] = useState({
     customer_id: "",
     tanggal: "",
@@ -25,7 +26,7 @@ export function ModalPembayaran({ isOpen, onClose, onSuccess }: ModalPembayaranP
       setFormData({ customer_id: "", tanggal: "", nominal: "", metode: "Transfer", keterangan: "" })
       setIsSubmitting(false)
       
-      fetch("http://localhost:8080/api/v1/customers")
+      fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/customers")
         .then(res => res.json())
         .then(res => {
           if (res.data) setCustomers(res.data)
@@ -36,13 +37,15 @@ export function ModalPembayaran({ isOpen, onClose, onSuccess }: ModalPembayaranP
 
   const handleSimpan = async () => {
     if (!formData.customer_id || !formData.tanggal || !formData.nominal) {
-      alert("Customer, Tanggal, dan Nominal wajib diisi!")
+      if (onShowToast) onShowToast("Customer, Tanggal, dan Nominal wajib diisi!", "error")
+      else alert("Customer, Tanggal, dan Nominal wajib diisi!")
       return
     }
 
     const nominalValue = parseFloat(formData.nominal)
     if (nominalValue <= 0) {
-      alert("Nominal pembayaran harus lebih dari Rp 0!")
+      if (onShowToast) onShowToast("Nominal pembayaran harus lebih dari Rp 0!", "error")
+      else alert("Nominal pembayaran harus lebih dari Rp 0!")
       return
     }
 
@@ -55,22 +58,24 @@ export function ModalPembayaran({ isOpen, onClose, onSuccess }: ModalPembayaranP
         nominal: nominalValue
       }
 
-      const response = await fetch("http://localhost:8080/api/v1/pembayaran", {
+      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/pembayaran", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       })
 
       if (response.ok) {
-        alert("Data Pembayaran Berhasil Disimpan!")
+        if (onShowToast) onShowToast("Data Pembayaran Berhasil Disimpan!", "success")
         onSuccess()
       } else {
-        alert("Gagal menyimpan data.")
+        if (onShowToast) onShowToast("Gagal menyimpan data.", "error")
+        else alert("Gagal menyimpan data.")
         setIsSubmitting(false)
       }
     } catch (error) {
       console.error(error)
-      alert("Terjadi kesalahan jaringan.")
+      if (onShowToast) onShowToast("Terjadi kesalahan jaringan.", "error")
+      else alert("Terjadi kesalahan jaringan.")
       setIsSubmitting(false)
     }
   }

@@ -3,9 +3,11 @@ import { Search, Plus, Wallet, CreditCard, Calendar, CheckCircle2 } from "lucide
 import { AdminNav } from "@/components/AdminNav"
 import { AdminHeader } from "@/components/AdminHeader"
 import { ModalPembayaran } from "@/components/modals/admin/ModalPembayaran"
+import { Toast } from "@/components/Toast"
 
 export default function PembayaranAdmin() {
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
   
   const [selectedBulan, setSelectedBulan] = useState("") 
   const [searchName, setSearchName] = useState("")
@@ -15,7 +17,7 @@ export default function PembayaranAdmin() {
 
   const fetchPembayaran = async () => {
     try {
-      const response = await fetch(`http://localhost:8080/api/v1/pembayaran?bulan=${selectedBulan}`)
+      const response = await fetch(`https://prisma-backend-production-8869.up.railway.app/api/v1/pembayaran?bulan=${selectedBulan}`)
       const result = await response.json()
       
       if (response.ok) {
@@ -171,7 +173,18 @@ export default function PembayaranAdmin() {
           setIsModalOpen(false)
           fetchPembayaran()
         }}
+        onShowToast={(message, type) => {
+          setToast({ message, type })
+        }}
       />
+
+      {toast && (
+        <Toast 
+          message={toast.message} 
+          type={toast.type} 
+          onClose={() => setToast(null)} 
+        />
+      )}
     </div>
   )
 }

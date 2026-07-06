@@ -3,6 +3,7 @@ import { Search, Plus, Download, Calendar } from "lucide-react"
 import { AdminNav } from "@/components/AdminNav"
 import { AdminHeader } from "@/components/AdminHeader"
 import { ModalPengeluaran } from "@/components/modals/admin/ModalPengeluaran"
+import { Toast } from "@/components/Toast"
 
 export default function PengeluaranAdmin() {
   const data = [
@@ -13,6 +14,7 @@ export default function PengeluaranAdmin() {
   const [searchText, setSearchText] = useState("")
   const [selectedBulan, setSelectedBulan] = useState("")
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
 
   const filteredData = data.filter((bulan) => {
     const matchesSearch = bulan.toLowerCase().includes(searchText.toLowerCase())
@@ -21,7 +23,7 @@ export default function PengeluaranAdmin() {
   })
 
   const handleExport = (bulan: string) => {
-    const exportUrl = `http://localhost:8080/api/v1/pengeluaran/export?bulan=${bulan}`;
+    const exportUrl = `https://prisma-backend-production-8869.up.railway.app/api/v1/pengeluaran/export?bulan=${bulan}`;
     window.open(exportUrl, "_blank");
   };
 
@@ -121,7 +123,18 @@ export default function PengeluaranAdmin() {
       <ModalPengeluaran 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
+        onShowToast={(message, type) => {
+          setToast({ message, type })
+        }}
       />
+
+      {toast && (
+        <Toast 
+          message={toast.message} 
+          type={toast.type} 
+          onClose={() => setToast(null)} 
+        />
+      )}
 
     </div>
   )

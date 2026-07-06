@@ -14,7 +14,7 @@ export default function TagihanCustomer() {
   useEffect(() => {
     const fetchTagihanCustomer = async () => {
       try {
-        const response = await fetch(`http://localhost:8080/api/v1/tagihan/rinci/${customerId}`);
+        const response = await fetch(`https://prisma-backend-production-8869.up.railway.app/api/v1/tagihan/rinci/${customerId}`);
         const result = await response.json();
 
         if (response.ok && result.data) {
@@ -55,7 +55,7 @@ export default function TagihanCustomer() {
   };
 
   const handleExport = (bulan: string) => {
-    const exportUrl = `http://localhost:8080/api/v1/tagihan/export/rinci/${customerId}?bulan=${bulan}`;
+    const exportUrl = `https://prisma-backend-production-8869.up.railway.app/api/v1/tagihan/export/rinci/${customerId}?bulan=${bulan}`;
     window.open(exportUrl, "_blank");
   };
 

@@ -15,7 +15,7 @@ export default function TagihanAdmin() {
   useEffect(() => {
     const fetchTagihan = async () => {
       try {
-        const response = await fetch("http://localhost:8080/api/v1/tagihan", {
+        const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/tagihan", {
           headers: { "Content-Type": "application/json" }
         });
         const result = await response.json();
@@ -38,7 +38,7 @@ export default function TagihanAdmin() {
 
     const fetchCustomers = async () => {
       try {
-        const response = await fetch("http://localhost:8080/api/v1/customers");
+        const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/customers");
         const result = await response.json();
         if (response.ok && result.data) setCustomers(result.data);
       } catch (error) {
@@ -58,7 +58,7 @@ export default function TagihanAdmin() {
   }
 
   const handleExportGeneral = () => {
-    window.open(`http://localhost:8080/api/v1/tagihan/export/general?bulan=${selectedBulan}`, "_blank");
+    window.open(`https://prisma-backend-production-8869.up.railway.app/api/v1/tagihan/export/general?bulan=${selectedBulan}`, "_blank");
   }
 
   return (

@@ -53,7 +53,7 @@ export default function HomeCustomer() {
       try {
         const userId = localStorage.getItem("userId") || "";
         const response = await fetch(
-          `http://localhost:8080/api/v1/status-barang?customer_id=${userId}`,
+          `https://prisma-backend-production-8869.up.railway.app/api/v1/status-barang?customer_id=${userId}`,
         );
         const result = await response.json();
 
@@ -273,7 +273,7 @@ export default function HomeCustomer() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-3 mt-6 gap-2">
+                      <div className="grid grid-cols-4 mt-6 gap-2">
                         <div className="flex flex-col gap-1.5">
                           <span className="text-[#1A1A1A] font-bold text-[14px]">
                             Customer
@@ -288,6 +288,15 @@ export default function HomeCustomer() {
                               {item.customer}
                             </span>
                           </div>
+                        </div>
+
+                        <div className="flex flex-col gap-1.5 pl-2">
+                          <span className="text-[#1A1A1A] font-bold text-[14px]">
+                            Tukang Jahit
+                          </span>
+                          <span className="text-[#2F56A6] text-[13px] font-medium pl-0.5">
+                            {item.tukangJahit}
+                          </span>
                         </div>
 
                         <div className="flex flex-col gap-1.5 pl-2">

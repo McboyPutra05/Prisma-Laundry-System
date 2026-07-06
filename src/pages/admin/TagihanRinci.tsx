@@ -4,6 +4,7 @@ import { AdminHeader } from "@/components/AdminHeader"
 import { useParams, useNavigate } from "@tanstack/react-router"
 import { useState, useEffect } from "react"
 import { ModalTagihan } from "@/components/modals/admin/ModalTagihan" 
+import { Toast } from "@/components/Toast"
 
 const DAFTAR_BULAN = [
   "Januari", "Februari", "Maret", "April", "Mei", "Juni", 
@@ -24,6 +25,7 @@ export default function TagihanRinci() {
   })
 
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
   
   // 🔥 REVISI: Ambil bulan saat ini secara dinamis dari sistem (laptop/HP user)
   const [selectedBulan, setSelectedBulan] = useState(() => {
@@ -34,7 +36,7 @@ export default function TagihanRinci() {
   const fetchTagihanRinci = async () => {
     if (!customerId) return;
     try {
-      const response = await fetch(`http://localhost:8080/api/v1/tagihan/rinci/${customerId}?bulan=${selectedBulan}`, {
+      const response = await fetch(`https://prisma-backend-production-8869.up.railway.app/api/v1/tagihan/rinci/${customerId}?bulan=${selectedBulan}`, {
         headers: { "Content-Type": "application/json" }
       });
       const result = await response.json();
@@ -66,7 +68,7 @@ export default function TagihanRinci() {
 
   const handleExport = () => {
     if (!customerId) return;
-    const exportUrl = `http://localhost:8080/api/v1/tagihan/export/rinci/${customerId}?bulan=${selectedBulan}`;
+    const exportUrl = `https://prisma-backend-production-8869.up.railway.app/api/v1/tagihan/export/rinci/${customerId}?bulan=${selectedBulan}`;
     window.open(exportUrl, "_blank");
   }
 
@@ -274,7 +276,18 @@ export default function TagihanRinci() {
           setIsModalOpen(false)
           fetchTagihanRinci()
         }}
+        onShowToast={(message, type) => {
+          setToast({ message, type })
+        }}
       />
+
+      {toast && (
+        <Toast 
+          message={toast.message} 
+          type={toast.type} 
+          onClose={() => setToast(null)} 
+        />
+      )}
 
     </div>
   )

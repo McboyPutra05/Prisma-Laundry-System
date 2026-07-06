@@ -40,7 +40,7 @@ export default function DashboardPetugas() {
 
     const fetchDashboardData = async () => {
       try {
-        const response = await fetch("http://localhost:8080/api/v1/status-barang");
+        const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/status-barang");
         const result = await response.json();
 
         if (response.ok && result.data) {

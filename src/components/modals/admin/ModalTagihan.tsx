@@ -10,9 +10,10 @@ interface ModalTagihanProps {
   customerName?: string
   customerId?: string
   onSuccess?: () => void
+  onShowToast?: (message: string, type: 'success' | 'error') => void
 }
 
-export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSuccess }: ModalTagihanProps) {
+export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSuccess, onShowToast }: ModalTagihanProps) {
   const [tanggal, setTanggal] = useState("")
   const [merk, setMerk] = useState("")
   const [kodePo, setKodePo] = useState("")
@@ -55,7 +56,8 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
 
   const handleSubmit = async () => {
     if (!tanggal || !customerId) {
-      alert("Harap isi tanggal transaksi terlebih dahulu!")
+      if (onShowToast) onShowToast("Harap isi tanggal transaksi terlebih dahulu!", "error")
+      else alert("Harap isi tanggal transaksi terlebih dahulu!")
       return
     }
 
@@ -77,22 +79,24 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
     }
     
     try {
-      const response = await fetch("http://localhost:8080/api/v1/tagihan/rinci", {
+      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/tagihan/rinci", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       })
 
       if (response.ok) {
-        alert("Data Tagihan Berhasil Disimpan ke Database!")
+        if (onShowToast) onShowToast("Data Tagihan Berhasil Disimpan ke Database!", "success")
         if (onSuccess) onSuccess()
         else onClose()
       } else {
-        alert("Gagal menyimpan data ke server.")
+        if (onShowToast) onShowToast("Gagal menyimpan data ke server.", "error")
+        else alert("Gagal menyimpan data ke server.")
         setIsSubmitting(false)
       }
     } catch (error) {
-      alert("Terjadi kesalahan jaringan.")
+      if (onShowToast) onShowToast("Terjadi kesalahan jaringan.", "error")
+      else alert("Terjadi kesalahan jaringan.")
       console.error(error)
       setIsSubmitting(false)
     }

@@ -23,7 +23,7 @@ export default function ObatAdmin() {
   });
 
   const handleExport = (bulan: string) => {
-    const exportUrl = `http://localhost:8080/api/v1/obat/export?bulan=${bulan}`;
+    const exportUrl = `https://prisma-backend-production-8869.up.railway.app/api/v1/obat/export?bulan=${bulan}`;
     window.open(exportUrl, "_blank");
   };
 

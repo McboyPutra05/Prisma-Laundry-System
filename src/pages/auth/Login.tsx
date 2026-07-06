@@ -21,7 +21,7 @@ export default function Login() {
     setError("");
 
     try {
-      const res = await fetch("http://localhost:8080/api/v1/login", {
+      const res = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -41,6 +41,7 @@ export default function Login() {
       localStorage.setItem("token", data.token);
       localStorage.setItem("userName", data.user.name);
       localStorage.setItem("userId", data.user.id.toString());
+      localStorage.setItem("userRole", data.user.role);
 
       const role = data.user.role;
 

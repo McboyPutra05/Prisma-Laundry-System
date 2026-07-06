@@ -13,7 +13,7 @@ export default function PengeluaranPetugas() {
 
   const executeExport = (bulan: string) => {
     const endpoint = exportType === "Pengeluaran" ? "pengeluaran" : "obat"
-    window.open(`http://localhost:8080/api/v1/${endpoint}/export?bulan=${bulan.trim()}`, "_blank")
+    window.open(`https://prisma-backend-production-8869.up.railway.app/api/v1/${endpoint}/export?bulan=${bulan.trim()}`, "_blank")
   }
 
   const openExportModal = (type: "Pengeluaran" | "Obat") => {

@@ -80,7 +80,7 @@ export function ModalPengeluaran({ isOpen, onClose, onSuccess, onShowToast }: Mo
     };
 
     try {
-      const response = await fetch("http://localhost:8080/api/v1/pengeluaran", {
+      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/pengeluaran", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)

@@ -27,7 +27,7 @@ export default function DaftarBarangCustomer() {
   const fetchDaftarBarang = useCallback(async () => {
     try {
       const userId = localStorage.getItem("userId") || "";
-      const response = await fetch(`http://localhost:8080/api/v1/status-barang?customer_id=${userId}`);
+      const response = await fetch(`https://prisma-backend-production-8869.up.railway.app/api/v1/status-barang?customer_id=${userId}`);
       const result = await response.json();
 
       if (response.ok && result.data) {
@@ -56,6 +56,7 @@ export default function DaftarBarangCustomer() {
             qty: item.qty,
             date: formattedDate,
             customer: item.customer_name,
+            tukangJahit: item.tukang_jahit || "-",
             code: item.code,
             status: uiStatus || "Belum diproses",
             keteranganList: parsedKeterangan 
@@ -91,12 +92,13 @@ export default function DaftarBarangCustomer() {
     const matchSearch = 
       item.name.toLowerCase().includes(lowerQuery) || 
       item.code.toLowerCase().includes(lowerQuery) || 
-      item.date.toLowerCase().includes(lowerQuery); 
+      item.date.toLowerCase().includes(lowerQuery) ||
+      item.tukangJahit.toLowerCase().includes(lowerQuery); 
 
     return matchStatus && matchSearch;
   });
 
-  const itemsPerPage = 15;
+  const itemsPerPage = 10;
   const totalPages = Math.ceil(filteredItems.length / itemsPerPage) || 1;
   const paginatedItems = filteredItems.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
@@ -116,7 +118,6 @@ export default function DaftarBarangCustomer() {
 
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex font-sans">
-
       <CustomerNav />
 
       <div className="flex-1 flex flex-col md:ml-64 w-full relative">
@@ -209,8 +210,7 @@ export default function DaftarBarangCustomer() {
 
                       </div>
 
-                      {/* 🔥 CLASS ITEMS-END DIHAPUS DAN DIGANTI ITEMS-START 🔥 */}
-                      <div className="grid grid-cols-3 mt-6 gap-2 items-start">
+                      <div className="grid grid-cols-4 mt-6 gap-2 items-start">
                         <div className="flex flex-col gap-1.5">
                           <span className="text-[#1A1A1A] font-bold text-[14px]">Customer</span>
                           <div className="flex items-center gap-1.5 text-[#2F56A6]">
@@ -220,10 +220,15 @@ export default function DaftarBarangCustomer() {
                         </div>
 
                         <div className="flex flex-col gap-1.5 pl-2">
+                          <span className="text-[#1A1A1A] font-bold text-[14px]">Tukang Jahit</span>
+                          <span className="text-[#2F56A6] text-[13px] font-bold pl-0.5">{item.tukangJahit}</span>
+                        </div>
+
+                        <div className="flex flex-col gap-1.5 pl-2">
                           <span className="text-[#1A1A1A] font-bold text-[14px]">Kode/PO</span>
                           <span className="text-[#2F56A6] text-[13px] font-bold pl-0.5">{item.code}</span>
                         </div>
-
+                        
                         <div className="flex justify-between items-end h-full">
                           <div className="flex flex-col gap-1.5">
                             <span className="text-[#1A1A1A] font-bold text-[14px]">Keterangan</span>

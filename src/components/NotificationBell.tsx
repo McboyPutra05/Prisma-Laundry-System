@@ -13,7 +13,7 @@ export function NotificationBell({ customerIdOverride }: { customerIdOverride?: 
   const fetchNotifications = async () => {
     let currentId = customerIdOverride || localStorage.getItem("userId") || "1"
     try {
-      const response = await fetch(`http://localhost:8080/api/v1/notifications/${currentId}`)
+      const response = await fetch(`https://prisma-backend-production-8869.up.railway.app/api/v1/notifications/${currentId}`)
       const result = await response.json()
       if (response.ok && result.data) {
         setNotifications(result.data)
@@ -55,7 +55,7 @@ export function NotificationBell({ customerIdOverride }: { customerIdOverride?: 
 
   const handleMarkAsRead = async (id: number) => {
     try {
-      await fetch(`http://localhost:8080/api/v1/notifications/read/${id}`, {
+      await fetch(`https://prisma-backend-production-8869.up.railway.app/api/v1/notifications/read/${id}`, {
         method: "PUT"
       })
       // Update UI seketika

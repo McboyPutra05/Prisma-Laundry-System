@@ -88,7 +88,7 @@ export function ModalObat({ isOpen, onClose, onSuccess, onShowToast }: ModalObat
     };
 
     try {
-      const response = await fetch("http://localhost:8080/api/v1/obat", {
+      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/obat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)

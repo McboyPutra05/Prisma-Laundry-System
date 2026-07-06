@@ -31,7 +31,7 @@ export default function StatusBarangAdmin() {
 
   const fetchStatusBarang = async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/v1/status-barang", {
+      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/status-barang", {
         headers: { "Content-Type": "application/json" }
       });
       const result = await response.json();
@@ -52,6 +52,7 @@ export default function StatusBarangAdmin() {
             no: index + 1,
             tanggal: item.tanggal || "-",
             customer: item.customer_name || "-", 
+            tukangJahit: item.tukang_jahit || "-",
             barang: item.jenis_barang || item.desc || "-", 
             qty: item.qty || "-",
             kode: item.code || "-",
@@ -69,7 +70,7 @@ export default function StatusBarangAdmin() {
 
   const fetchCustomers = async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/v1/customers");
+      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/customers");
       const result = await response.json();
 
       if (response.ok && result.data) {
@@ -104,7 +105,8 @@ export default function StatusBarangAdmin() {
     const matchSearch = 
       row.customer.toLowerCase().includes(searchQuery.toLowerCase()) || 
       row.kode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      row.barang.toLowerCase().includes(searchQuery.toLowerCase());
+      row.barang.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      row.tukangJahit.toLowerCase().includes(searchQuery.toLowerCase());
       
     const matchCustomer = selectedCustomer === "" || row.customer === selectedCustomer;
     
@@ -188,6 +190,7 @@ export default function StatusBarangAdmin() {
                     <th className="p-4 font-bold text-[14px] whitespace-nowrap w-[60px] text-center">No</th>
                     <th className="p-4 font-bold text-[14px] whitespace-nowrap border-l border-white/20">Tanggal</th>
                     <th className="p-4 font-bold text-[14px] whitespace-nowrap border-l border-white/20">Customer</th>
+                    <th className="p-4 font-bold text-[14px] whitespace-nowrap border-l border-white/20">Tukang Jahit</th>
                     <th className="p-4 font-bold text-[14px] whitespace-nowrap border-l border-white/20">Jenis Barang</th>
                     <th className="p-4 font-bold text-[14px] whitespace-nowrap border-l border-white/20">Banyak PO</th>
                     <th className="p-4 font-bold text-[14px] whitespace-nowrap border-l border-white/20">Kode/PO</th>
@@ -209,6 +212,7 @@ export default function StatusBarangAdmin() {
                           <td className="p-4 text-[14px] font-bold text-[#1A1A1A] text-center border-r border-gray-100">{rowNo}</td>
                           <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.tanggal}</td>
                           <td className="p-4 text-[14px] font-bold text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.customer}</td>
+                          <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.tukangJahit}</td>
                           <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.barang}</td>
                           <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.qty}</td>
                           <td className="p-4 text-[14px] font-medium text-[#1A1A1A] whitespace-nowrap border-r border-gray-100">{row.kode}</td>
@@ -311,4 +315,4 @@ function Page({ number, active, onClick }: { number: any, active?: boolean, onCl
     </button>
   )
 }
-
+

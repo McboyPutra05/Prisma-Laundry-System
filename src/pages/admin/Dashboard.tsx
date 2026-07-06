@@ -37,7 +37,7 @@ export default function AdminDashboard() {
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const resBarang = await fetch("http://localhost:8080/api/v1/status-barang", {
+        const resBarang = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/status-barang", {
           headers: { "Content-Type": "application/json" }
         });
         const jsonBarang = await resBarang.json();
@@ -72,7 +72,7 @@ export default function AdminDashboard() {
           setSummary(prev => ({ ...prev, jumlahPO: jsonBarang.data.length }));
         }
 
-        const resCust = await fetch("http://localhost:8080/api/v1/customers");
+        const resCust = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/customers");
         const jsonCust = await resCust.json();
 
         if (resCust.ok && jsonCust.data) {

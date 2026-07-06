@@ -29,7 +29,7 @@ export default function DaftarBarangPetugas() {
 
   const fetchDaftarBarang = useCallback(async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/v1/status-barang");
+      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/status-barang");
       const result = await response.json();
 
       if (response.ok && result.data) {
@@ -58,6 +58,7 @@ export default function DaftarBarangPetugas() {
             qty: item.qty,
             date: formattedDate,
             customer: item.customer_name,
+            tukangJahit: item.tukang_jahit || "-",
             code: item.code,
             status: uiStatus || "Belum diproses",
             keteranganList: parsedKeterangan
@@ -93,7 +94,8 @@ export default function DaftarBarangPetugas() {
     const matchSearch = 
       item.name.toLowerCase().includes(lowerQuery) || 
       item.code.toLowerCase().includes(lowerQuery) || 
-      item.date.toLowerCase().includes(lowerQuery); 
+      item.date.toLowerCase().includes(lowerQuery) ||
+      item.tukangJahit.toLowerCase().includes(lowerQuery); 
 
     return matchStatus && matchSearch;
   });
@@ -211,13 +213,18 @@ export default function DaftarBarangPetugas() {
 
                       </div>
 
-                      <div className="grid grid-cols-3 mt-6 gap-2 items-start">
+                      <div className="grid grid-cols-4 mt-6 gap-2 items-start">
                         <div className="flex flex-col gap-1.5">
                           <span className="text-[#1A1A1A] font-bold text-[14px]">Customer</span>
                           <div className="flex items-center gap-1.5 text-[#2F56A6]">
                             <User size={15} strokeWidth={2.5} className="flex-shrink-0" />
                             <span className="text-[13px] font-bold truncate">{item.customer}</span>
                           </div>
+                        </div>
+
+                        <div className="flex flex-col gap-1.5 pl-2">
+                          <span className="text-[#1A1A1A] font-bold text-[14px]">Tukang Jahit</span>
+                          <span className="text-[#2F56A6] text-[13px] font-bold pl-0.5">{item.tukangJahit}</span>
                         </div>
 
                         <div className="flex flex-col gap-1.5 pl-2">
