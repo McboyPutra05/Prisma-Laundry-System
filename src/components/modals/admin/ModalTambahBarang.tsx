@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
-import { Edit } from "lucide-react"
+import { Edit, Camera, Sparkles, Loader2, CheckCircle2, AlertCircle } from "lucide-react"
 
 // Tambahkan prop onSuccess
 interface ModalTambahBarangProps {
@@ -20,6 +20,9 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
 
   const [customerList, setCustomerList] = useState<any[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isScanning, setIsScanning] = useState(false)
+  const [scanMessage, setScanMessage] = useState<{ type: "success" | "error"; text: string } | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Reset form tiap kali modal dibuka
   useEffect(() => {
@@ -32,6 +35,8 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
       setKode("")
       setJenisCucian("")
       setIsSubmitting(false)
+      setIsScanning(false)
+      setScanMessage(null)
 
       const fetchCustomers = async () => {
         try {
@@ -49,6 +54,66 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
       fetchCustomers()
     }
   }, [isOpen])
+
+  const handleFileScan = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    setIsScanning(true)
+    setScanMessage(null)
+
+    const formData = new FormData()
+    formData.append("image", file)
+
+    try {
+      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/scan-surat-jalan", {
+        method: "POST",
+        body: formData,
+      })
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.error || "Gagal memindai gambar surat jalan")
+      }
+
+      const data = result.data
+      if (data) {
+        if (data.customer_name) {
+          const matched = customerList.find((c: any) => {
+            const name = (c.name || c.customer_name || "").toLowerCase()
+            const target = data.customer_name.toLowerCase()
+            return name.includes(target) || target.includes(name)
+          })
+          if (matched) {
+            setCustomer(matched.name || matched.customer_name)
+          }
+        }
+        if (data.tanggal) setTanggal(data.tanggal)
+        if (data.tukang_jahit) setTukangJahit(data.tukang_jahit)
+        if (data.jenis_barang) setBarang(data.jenis_barang)
+        if (data.qty) setQty(data.qty)
+        if (data.code) setKode(data.code)
+        if (data.jenis_cucian && data.jenis_cucian !== "-") setJenisCucian(data.jenis_cucian)
+
+        setScanMessage({
+          type: "success",
+          text: `Surat jalan berhasil dibaca AI (${data.code || "PO terdeteksi"})! Silakan cek & sesuaikan data sebelum simpan.`,
+        })
+      }
+    } catch (err: any) {
+      console.error("Scan error:", err)
+      setScanMessage({
+        type: "error",
+        text: err.message || "Terjadi kesalahan saat memindai surat jalan.",
+      })
+    } finally {
+      setIsScanning(false)
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ""
+      }
+    }
+  }
 
   const handleSubmit = async () => {
     if (!customer || !barang || !qty || !kode || !jenisCucian) {
@@ -100,15 +165,68 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
       <DialogContent className="bg-[#F4F7FC] sm:max-w-[540px] max-h-[90vh] overflow-y-auto p-6 rounded-[32px] border-none shadow-2xl [&>button]:hidden">
         
         {/* BADGE TITLE */}
-        <div className="flex justify-center -mt-2 mb-4">
+        <div className="flex justify-center -mt-2 mb-3">
           <div className="bg-[#2F56A6] text-white flex items-center gap-2.5 px-6 py-3 rounded-xl shadow-md">
             <Edit size={20} strokeWidth={2.5} />
             <span className="font-bold text-[17px] tracking-wide">Tambah Barang</span>
           </div>
         </div>
 
+        {/* AI SCAN BANNER & ACTION */}
+        <div className="flex flex-col gap-2.5 mb-2">
+          <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 p-[1.5px] rounded-2xl shadow-sm">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isScanning}
+              className="w-full py-3 px-4 bg-white hover:bg-slate-50 active:scale-[0.99] text-[#1E293B] rounded-[15px] font-bold text-[14px] flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {isScanning ? (
+                <>
+                  <Loader2 className="animate-spin text-indigo-600" size={19} />
+                  <span className="text-indigo-600">AI sedang memindai surat jalan...</span>
+                </>
+              ) : (
+                <>
+                  <div className="p-1 rounded-lg bg-indigo-50 text-indigo-600">
+                    <Sparkles size={16} className="animate-pulse" />
+                  </div>
+                  <Camera size={18} className="text-[#2F56A6]" />
+                  <span>Foto / Scan Surat Masuk (Auto-fill AI)</span>
+                </>
+              )}
+            </button>
+          </div>
+          
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            accept="image/*" 
+            capture="environment" 
+            className="hidden" 
+            onChange={handleFileScan} 
+          />
+
+          {scanMessage && (
+            <div 
+              className={`text-[13px] px-3.5 py-2.5 rounded-xl flex items-start gap-2 shadow-sm animate-in fade-in transition-all ${
+                scanMessage.type === "success" 
+                  ? "bg-emerald-50 border border-emerald-200 text-emerald-800" 
+                  : "bg-rose-50 border border-rose-200 text-rose-800"
+              }`}
+            >
+              {scanMessage.type === "success" ? (
+                <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
+              ) : (
+                <AlertCircle size={16} className="text-rose-600 shrink-0 mt-0.5" />
+              )}
+              <span className="font-medium leading-relaxed">{scanMessage.text}</span>
+            </div>
+          )}
+        </div>
+
         {/* FORM FIELDS */}
-        <div className="flex flex-col gap-4 mt-2">
+        <div className="flex flex-col gap-4 mt-1">
           
           <div className="flex flex-col gap-1.5">
             <label className="text-[#1A1A1A] font-bold text-[15px] ml-1">Nama customer</label>
