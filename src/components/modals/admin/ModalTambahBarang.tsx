@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
-import { Edit, Camera, Sparkles, Loader2, CheckCircle2, AlertCircle } from "lucide-react"
+import { Edit, Camera, Sparkles, Loader2, CheckCircle2, AlertCircle, Upload } from "lucide-react"
 
 // Tambahkan prop onSuccess
 interface ModalTambahBarangProps {
@@ -22,6 +22,7 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isScanning, setIsScanning] = useState(false)
   const [scanMessage, setScanMessage] = useState<{ type: "success" | "error"; text: string } | null>(null)
+  const cameraInputRef = useRef<HTMLInputElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Reset form tiap kali modal dibuka
@@ -40,7 +41,7 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
 
       const fetchCustomers = async () => {
         try {
-          const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/customers")
+          const response = await fetch("http://localhost:8080/api/v1/customers")
           const result = await response.json()
           
           if (response.ok && result.data) {
@@ -66,7 +67,7 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
     formData.append("image", file)
 
     try {
-      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/scan-surat-jalan", {
+      const response = await fetch("http://localhost:8080/api/v1/scan-surat-jalan", {
         method: "POST",
         body: formData,
       })
@@ -109,6 +110,9 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
       })
     } finally {
       setIsScanning(false)
+      if (cameraInputRef.current) {
+        cameraInputRef.current.value = ""
+      }
       if (fileInputRef.current) {
         fileInputRef.current.value = ""
       }
@@ -139,7 +143,7 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
         jenis_cucian: jenisCucian
       }
 
-      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/status-barang", {
+      const response = await fetch("http://localhost:8080/api/v1/status-barang", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -175,34 +179,58 @@ export function ModalTambahBarang({ isOpen, onClose, onSuccess }: ModalTambahBar
         {/* AI SCAN BANNER & ACTION */}
         <div className="flex flex-col gap-2.5 mb-2">
           <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 p-[1.5px] rounded-2xl shadow-sm">
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isScanning}
-              className="w-full py-3 px-4 bg-white hover:bg-slate-50 active:scale-[0.99] text-[#1E293B] rounded-[15px] font-bold text-[14px] flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-            >
+            <div className="bg-white p-2.5 rounded-[15px] flex flex-col gap-2">
+              <div className="flex items-center justify-between px-1">
+                <div className="flex items-center gap-1.5 text-indigo-700 font-bold text-[13px]">
+                  <Sparkles size={16} className="text-yellow-500 animate-pulse" />
+                  <span>Auto-fill Cerdas (Vision AI)</span>
+                </div>
+                <span className="text-[11px] text-gray-400 font-medium">Gemini AI</span>
+              </div>
+
               {isScanning ? (
-                <>
-                  <Loader2 className="animate-spin text-indigo-600" size={19} />
-                  <span className="text-indigo-600">AI sedang memindai surat jalan...</span>
-                </>
+                <div className="py-3 px-4 bg-indigo-50/80 border border-indigo-100 rounded-xl flex items-center justify-center gap-2.5 text-indigo-700 font-semibold text-[13px]">
+                  <Loader2 className="animate-spin text-indigo-600" size={18} />
+                  <span>AI sedang menganalisis foto surat masuk...</span>
+                </div>
               ) : (
-                <>
-                  <div className="p-1 rounded-lg bg-indigo-50 text-indigo-600">
-                    <Sparkles size={16} className="animate-pulse" />
-                  </div>
-                  <Camera size={18} className="text-[#2F56A6]" />
-                  <span>Foto / Scan Surat Masuk (Auto-fill AI)</span>
-                </>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="py-2.5 px-3 bg-[#2F56A6] hover:bg-[#254587] active:scale-[0.98] text-white rounded-xl font-bold text-[13px] flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+                  >
+                    <Camera size={16} />
+                    <span>Ambil Foto Kamera</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-800 rounded-xl font-bold text-[13px] flex items-center justify-center gap-2 transition-all cursor-pointer border border-slate-200"
+                  >
+                    <Upload size={16} className="text-slate-600" />
+                    <span>Upload dari File</span>
+                  </button>
+                </div>
               )}
-            </button>
+            </div>
           </div>
           
+          {/* Input kamera langsung (HP akan buka kamera) */}
+          <input 
+            type="file" 
+            ref={cameraInputRef} 
+            accept="image/*" 
+            capture="environment" 
+            className="hidden" 
+            onChange={handleFileScan} 
+          />
+
+          {/* Input upload file / galeri (buka file explorer / galeri foto) */}
           <input 
             type="file" 
             ref={fileInputRef} 
             accept="image/*" 
-            capture="environment" 
             className="hidden" 
             onChange={handleFileScan} 
           />
