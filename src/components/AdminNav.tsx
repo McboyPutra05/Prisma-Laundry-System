@@ -18,7 +18,7 @@ export function AdminNav() {
   const [isMobileOpen, setIsMobileOpen] = useState(false)
   const menus = [
     { title: "Dashboard", icon: <Home size={22} />, route: "/admin/dashboard" },
-    { title: "Status Barang", icon: <ClipboardList size={22} />, route: "/admin/Status-barang" },
+    { title: "Status Barang", icon: <ClipboardList size={22} />, route: "/admin/status-barang" },
     { title: "Tagihan", icon: <Receipt size={22} />, route: "/admin/tagihan" },
     { title: "Pembayaran", icon: <CreditCard size={22} />, route: "/admin/pembayaran" },
     { title: "Pengeluaran", icon: <Wallet size={22} />, route: "/admin/pengeluaran" },

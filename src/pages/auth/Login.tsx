@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useNavigate } from "@tanstack/react-router";
+import { apiFetch } from "@/lib/api";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -21,11 +22,8 @@ export default function Login() {
     setError("");
 
     try {
-      const res = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/login", {
+      const res = await apiFetch("/login", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify({
           phone: noWa,
           password: password,

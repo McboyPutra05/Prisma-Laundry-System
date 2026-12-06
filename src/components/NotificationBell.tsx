@@ -2,8 +2,9 @@
 
 import { useState, useEffect, useRef } from "react"
 import { Bell } from "lucide-react"
+import { apiFetch } from "@/lib/api"
 
-export function NotificationBell({ customerIdOverride }: { customerIdOverride?: string }) {
+export function NotificationBell({ customerIdOverride, iconClassName }: { customerIdOverride?: string, iconClassName?: string }) {
   const [isOpen, setIsOpen] = useState(false)
   const [permission, setPermission] = useState<NotificationPermission>("default")
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -13,7 +14,7 @@ export function NotificationBell({ customerIdOverride }: { customerIdOverride?: 
   const fetchNotifications = async () => {
     let currentId = customerIdOverride || localStorage.getItem("userId") || "1"
     try {
-      const response = await fetch(`https://prisma-backend-production-8869.up.railway.app/api/v1/notifications/${currentId}`)
+      const response = await apiFetch(`/notifications/${currentId}`)
       const result = await response.json()
       if (response.ok && result.data) {
         setNotifications(result.data)
@@ -55,7 +56,7 @@ export function NotificationBell({ customerIdOverride }: { customerIdOverride?: 
 
   const handleMarkAsRead = async (id: number) => {
     try {
-      await fetch(`https://prisma-backend-production-8869.up.railway.app/api/v1/notifications/read/${id}`, {
+      await apiFetch(`/notifications/read/${id}`, {
         method: "PUT"
       })
       // Update UI seketika
@@ -69,7 +70,7 @@ export function NotificationBell({ customerIdOverride }: { customerIdOverride?: 
     <div className="relative" ref={dropdownRef}>
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 text-white hover:bg-white/10 rounded-full transition-colors outline-none"
+        className={`relative p-2 rounded-full transition-colors outline-none ${iconClassName || "text-white hover:bg-white/10"}`}
       >
         <Bell size={24} strokeWidth={1.5} />
         {unreadCount > 0 && (

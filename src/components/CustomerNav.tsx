@@ -1,7 +1,8 @@
-import { Link } from '@tanstack/react-router'
-import { Home, Package, FileText } from "lucide-react"
+import { Link, useNavigate } from '@tanstack/react-router'
+import { Home, Package, FileText, LogOut } from "lucide-react"
 
 export function CustomerNav() {
+  const navigate = useNavigate()
   const bgBlue = "#2F56A6"
 
   return (
@@ -44,6 +45,19 @@ export function CustomerNav() {
             <FileText size={20} strokeWidth={2.5} />
             <span className="font-semibold text-sm">Tagihan</span>
           </Link>
+        </div>
+
+        <div className="mt-auto p-4 border-t border-white/10">
+          <button
+            onClick={() => {
+              localStorage.clear()
+              navigate({ to: "/login" })
+            }}
+            className="flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-colors text-red-200 hover:text-white hover:bg-red-500/20 font-bold text-sm w-full"
+          >
+            <LogOut size={20} strokeWidth={2.5} />
+            <span>Keluar</span>
+          </button>
         </div>
       </div>
       <div className="fixed bottom-0 left-0 right-0 text-white flex justify-around py-3 md:hidden rounded-t-[20px] shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-50" style={{ backgroundColor: bgBlue }}>
