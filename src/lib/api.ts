@@ -1,11 +1,22 @@
+function isLocalNetworkHost(hostname: string): boolean {
+  if (hostname === "localhost" || hostname === "127.0.0.1") {
+    return true;
+  }
+  return /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(hostname);
+}
+
 export function getApiBaseUrl(): string {
   const envUrl = import.meta.env.VITE_API_URL as string | undefined;
   if (envUrl && envUrl.trim() !== "") {
     return envUrl.replace(/\/+$/, "");
   }
   if (typeof window !== "undefined") {
-    return `${window.location.protocol}//${window.location.hostname}:8080/api/v1`;
+    const { protocol, hostname } = window.location;
+    if (isLocalNetworkHost(hostname)) {
+      return `${protocol}//${hostname}:8080/api/v1`;
+    }
   }
+  // Fallback saat dibuka dari Vercel tanpa VITE_API_URL agar tetap mengarah ke backend lokal
   return "http://localhost:8080/api/v1";
 }
 
