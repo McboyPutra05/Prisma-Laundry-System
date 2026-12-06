@@ -5,6 +5,7 @@ import { useParams, useNavigate } from "@tanstack/react-router"
 import { useState, useEffect } from "react"
 import { ModalTagihan } from "@/components/modals/admin/ModalTagihan" 
 import { Toast } from "@/components/Toast"
+import { apiFetch, downloadFile } from "@/lib/api"
 
 const DAFTAR_BULAN = [
   "Januari", "Februari", "Maret", "April", "Mei", "Juni", 
@@ -25,6 +26,7 @@ export default function TagihanRinci() {
   })
 
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState("")
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
   
   // 🔥 REVISI: Ambil bulan saat ini secara dinamis dari sistem (laptop/HP user)
@@ -36,9 +38,7 @@ export default function TagihanRinci() {
   const fetchTagihanRinci = async () => {
     if (!customerId) return;
     try {
-      const response = await fetch(`https://prisma-backend-production-8869.up.railway.app/api/v1/tagihan/rinci/${customerId}?bulan=${selectedBulan}`, {
-        headers: { "Content-Type": "application/json" }
-      });
+      const response = await apiFetch(`/tagihan/rinci/${customerId}?bulan=${encodeURIComponent(selectedBulan)}`);
       const result = await response.json();
 
       if (response.ok && result.data) {
@@ -66,19 +66,38 @@ export default function TagihanRinci() {
     }
   }
 
-  const handleExport = () => {
+  const handleExport = async () => {
     if (!customerId) return;
-    const exportUrl = `https://prisma-backend-production-8869.up.railway.app/api/v1/tagihan/export/rinci/${customerId}?bulan=${selectedBulan}`;
-    window.open(exportUrl, "_blank");
+    try {
+      await downloadFile(
+        `/tagihan/export/rinci/${customerId}?bulan=${encodeURIComponent(selectedBulan)}`,
+        `Nota_Tagihan_${customerName || customerId}_${selectedBulan}.xlsx`
+      );
+      setToast({ message: "Nota tagihan Excel berhasil diunduh!", type: "success" });
+    } catch (err: any) {
+      setToast({ message: err.message || "Gagal mengunduh nota tagihan.", type: "error" });
+    }
   }
+
+  const filteredDetailInvoice = detailInvoice.filter((row) => {
+    const q = searchQuery.toLowerCase();
+    if (!q) return true;
+    return (
+      (row.kode_po || "").toLowerCase().includes(q) ||
+      (row.merk || "").toLowerCase().includes(q) ||
+      (row.item || "").toLowerCase().includes(q) ||
+      (row.trt || "").toLowerCase().includes(q) ||
+      (row.tgl || "").toLowerCase().includes(q)
+    );
+  });
 
   let processedInvoice: any[] = [];
   let nomorUrut = 1;
 
-  for (let i = 0; i < detailInvoice.length; i++) {
-    const current = detailInvoice[i];
-    const prev = i > 0 ? detailInvoice[i - 1] : null;
-    const next = i < detailInvoice.length - 1 ? detailInvoice[i + 1] : null;
+  for (let i = 0; i < filteredDetailInvoice.length; i++) {
+    const current = filteredDetailInvoice[i];
+    const prev = i > 0 ? filteredDetailInvoice[i - 1] : null;
+    const next = i < filteredDetailInvoice.length - 1 ? filteredDetailInvoice[i + 1] : null;
 
     let isFirst = false;
     if (!prev || current.tgl !== prev.tgl || current.merk !== prev.merk || current.kode_po !== prev.kode_po) {
@@ -168,7 +187,13 @@ export default function TagihanRinci() {
                 <div className="bg-[#4285F4] h-full w-[44px] flex items-center justify-center text-white flex-shrink-0">
                   <Search size={20} strokeWidth={2.5}/>
                 </div>
-                <input type="text" placeholder="Cari invoice" className="flex-1 h-full px-3 text-[14px] font-medium text-gray-700 outline-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Cari invoice, PO, merk..."
+                  className="flex-1 h-full px-3 text-[14px] font-medium text-gray-700 outline-none"
+                />
               </div>
 
               <div className="flex flex-col sm:flex-row items-end gap-4 w-full lg:w-auto">

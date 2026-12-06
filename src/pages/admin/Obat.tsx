@@ -4,6 +4,7 @@ import { AdminNav } from "@/components/AdminNav";
 import { AdminHeader } from "@/components/AdminHeader";
 import { ModalObat } from "@/components/modals/admin/ModalObat";
 import { Toast } from "@/components/Toast";
+import { downloadFile } from "@/lib/api";
 
 export default function ObatAdmin() {
   const data = [
@@ -22,9 +23,16 @@ export default function ObatAdmin() {
     return matchesSearch && matchesBulan;
   });
 
-  const handleExport = (bulan: string) => {
-    const exportUrl = `https://prisma-backend-production-8869.up.railway.app/api/v1/obat/export?bulan=${bulan}`;
-    window.open(exportUrl, "_blank");
+  const handleExport = async (bulan: string) => {
+    try {
+      await downloadFile(
+        `/obat/export?bulan=${encodeURIComponent(bulan)}`,
+        `Data_Obat_${bulan}.xlsx`
+      );
+      setToast({ message: `Export data obat bulan ${bulan} berhasil!`, type: "success" });
+    } catch (err: any) {
+      setToast({ message: err.message || "Gagal mengunduh file obat.", type: "error" });
+    }
   };
 
   return (

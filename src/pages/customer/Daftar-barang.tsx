@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from "react"
 import { Input } from "@/components/ui/input"
-import { Search, Clock, User, MoreVertical, ChevronRight, ChevronLeft } from "lucide-react"
+import { Search, Clock, User, ChevronRight, ChevronLeft } from "lucide-react"
 import { CustomerNav } from "@/components/CustomerNav"
+import { NotificationBell } from "@/components/NotificationBell"
 import { ModalEditBarang } from "@/components/modals/customer/ModalEditBarang" 
+import { apiFetch } from "@/lib/api"
 
 const getPaginationRange = (current: number, total: number) => {
   const range: (number | string)[] = [];
@@ -27,7 +29,7 @@ export default function DaftarBarangCustomer() {
   const fetchDaftarBarang = useCallback(async () => {
     try {
       const userId = localStorage.getItem("userId") || "";
-      const response = await fetch(`https://prisma-backend-production-8869.up.railway.app/api/v1/status-barang?customer_id=${userId}`);
+      const response = await apiFetch(`/status-barang?customer_id=${userId}`);
       const result = await response.json();
 
       if (response.ok && result.data) {
@@ -129,9 +131,7 @@ export default function DaftarBarangCustomer() {
             </h1>
             
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[#EFEFEF] hover:bg-[#E5E5E5] rounded-full flex items-center justify-center cursor-pointer transition-colors">
-                <MoreVertical size={20} className="text-[#1A1A1A]" />
-              </div>
+              <NotificationBell iconClassName="bg-[#EFEFEF] hover:bg-[#E5E5E5] text-[#1A1A1A]" />
             </div>
         </div>
 

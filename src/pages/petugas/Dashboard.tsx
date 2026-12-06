@@ -4,6 +4,7 @@ import { PetugasNav } from "@/components/PetugasNav";
 import { NotificationBell } from "@/components/NotificationBell";
 import { useNavigate } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
+import { apiFetch } from "@/lib/api";
 
 export default function DashboardPetugas() {
   const navigate = useNavigate();
@@ -40,7 +41,7 @@ export default function DashboardPetugas() {
 
     const fetchDashboardData = async () => {
       try {
-        const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/status-barang");
+        const response = await apiFetch("/status-barang");
         const result = await response.json();
 
         if (response.ok && result.data) {

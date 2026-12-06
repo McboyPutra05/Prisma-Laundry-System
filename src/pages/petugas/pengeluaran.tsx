@@ -4,6 +4,7 @@ import { PetugasNav } from "@/components/PetugasNav"
 import { ModalInputBon } from "@/components/modals/petugas/ModalInputBon"
 import { ModalInputObat } from "@/components/modals/petugas/ModalInputObat"
 import { ModalExport } from "@/components/modals/petugas/ModalExport"
+import { downloadFile } from "@/lib/api"
 
 export default function PengeluaranPetugas() {
   const [isModalBonOpen, setIsModalBonOpen] = useState(false)
@@ -11,9 +12,18 @@ export default function PengeluaranPetugas() {
   const [isModalExportOpen, setIsModalExportOpen] = useState(false)
   const [exportType, setExportType] = useState<"Pengeluaran" | "Obat">("Pengeluaran")
 
-  const executeExport = (bulan: string) => {
+  const executeExport = async (bulan: string, format: "xlsx" | "csv") => {
     const endpoint = exportType === "Pengeluaran" ? "pengeluaran" : "obat"
-    window.open(`https://prisma-backend-production-8869.up.railway.app/api/v1/${endpoint}/export?bulan=${bulan.trim()}`, "_blank")
+    const ext = format === "csv" ? "csv" : "xlsx"
+    const prefix = exportType === "Pengeluaran" ? "Data_Pengeluaran" : "Data_Obat"
+    try {
+      await downloadFile(
+        `/${endpoint}/export?bulan=${encodeURIComponent(bulan.trim())}&format=${ext}`,
+        `${prefix}_${bulan.trim()}.${ext}`
+      )
+    } catch (err: any) {
+      alert(err.message || "Gagal mengunduh data export.")
+    }
   }
 
   const openExportModal = (type: "Pengeluaran" | "Obat") => {

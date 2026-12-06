@@ -3,6 +3,8 @@ import { AdminNav } from "@/components/AdminNav"
 import { AdminHeader } from "@/components/AdminHeader"
 import { useNavigate } from "@tanstack/react-router"
 import { useState, useEffect } from "react"
+import { apiFetch, downloadFile } from "@/lib/api"
+import { Toast } from "@/components/Toast"
 
 export default function TagihanAdmin() {
   const navigate = useNavigate()
@@ -11,23 +13,22 @@ export default function TagihanAdmin() {
   const [customers, setCustomers] = useState<any[]>([])
   const [selectedBulan, setSelectedBulan] = useState("")
   const [searchQuery, setSearchQuery] = useState("")
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
 
   useEffect(() => {
     const fetchTagihan = async () => {
       try {
-        const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/tagihan", {
-          headers: { "Content-Type": "application/json" }
-        });
+        const response = await apiFetch("/tagihan");
         const result = await response.json();
 
         if (response.ok && result.data) {
           const formattedData = result.data.map((item: any, index: number) => ({
             no: index + 1,
             customer: item.customer_name || "-",
-            jan: item.jan || "0", feb: item.feb || "0", mar: item.mar || "0",
-            apr: item.apr || "0", may: item.may || "0", jun: item.jun || "0",
-            jul: item.jul || "0", aug: item.aug || "0", sep: item.sep || "0",
-            oct: item.oct || "0", nov: item.nov || "0", dec: item.dec || "0"
+            jan: item.jan || 0, feb: item.feb || 0, mar: item.mar || 0,
+            apr: item.apr || 0, may: item.may || 0, jun: item.jun || 0,
+            jul: item.jul || 0, aug: item.aug || 0, sep: item.sep || 0,
+            oct: item.oct || 0, nov: item.nov || 0, dec: item.dec || 0
           }));
           setRows(formattedData);
         }
@@ -38,7 +39,7 @@ export default function TagihanAdmin() {
 
     const fetchCustomers = async () => {
       try {
-        const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/customers");
+        const response = await apiFetch("/customers");
         const result = await response.json();
         if (response.ok && result.data) setCustomers(result.data);
       } catch (error) {
@@ -57,8 +58,17 @@ export default function TagihanAdmin() {
     }
   }
 
-  const handleExportGeneral = () => {
-    window.open(`https://prisma-backend-production-8869.up.railway.app/api/v1/tagihan/export/general?bulan=${selectedBulan}`, "_blank");
+  const handleExportGeneral = async () => {
+    try {
+      const suffix = selectedBulan || "Semua_Bulan";
+      await downloadFile(
+        `/tagihan/export/general?bulan=${encodeURIComponent(selectedBulan)}`,
+        `Rekap_Tagihan_General_${suffix}.xlsx`
+      );
+      setToast({ message: "File Excel rekap tagihan berhasil diunduh!", type: "success" });
+    } catch (err: any) {
+      setToast({ message: err.message || "Gagal mengunduh rekap tagihan.", type: "error" });
+    }
   }
 
   return (
@@ -159,18 +169,18 @@ export default function TagihanAdmin() {
                       >
                         <td className="px-5 py-4 text-center text-gray-700 font-medium">{i + 1}</td>
                         <td className="px-5 py-4 text-left font-bold text-[#1A1A1A]">{row.customer}</td>
-                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.jan}</td>
-                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.feb}</td>
-                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.mar}</td>
-                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.apr}</td>
-                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.may}</td>
-                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.jun}</td>
-                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.jul}</td>
-                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.aug}</td>
-                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.sep}</td>
-                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.oct}</td>
-                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.nov}</td>
-                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {row.dec}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {Number(row.jan).toLocaleString("id-ID")}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {Number(row.feb).toLocaleString("id-ID")}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {Number(row.mar).toLocaleString("id-ID")}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {Number(row.apr).toLocaleString("id-ID")}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {Number(row.may).toLocaleString("id-ID")}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {Number(row.jun).toLocaleString("id-ID")}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {Number(row.jul).toLocaleString("id-ID")}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {Number(row.aug).toLocaleString("id-ID")}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {Number(row.sep).toLocaleString("id-ID")}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {Number(row.oct).toLocaleString("id-ID")}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {Number(row.nov).toLocaleString("id-ID")}</td>
+                        <td className="px-5 py-4 text-right font-medium text-gray-700">Rp {Number(row.dec).toLocaleString("id-ID")}</td>
                       </tr>
                     ))
                   ) : (
@@ -187,6 +197,14 @@ export default function TagihanAdmin() {
 
         </div>
       </div>
+
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
     </div>
   )
 }

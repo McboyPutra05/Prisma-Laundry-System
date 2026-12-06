@@ -3,6 +3,8 @@ import { AdminNav } from "@/components/AdminNav"
 import { AdminHeader } from "@/components/AdminHeader"
 import { useState, useEffect } from "react"
 import { ModalTambahBarang } from "@/components/modals/admin/ModalTambahBarang"
+import { Toast } from "@/components/Toast"
+import { apiFetch } from "@/lib/api"
 
 const getPaginationRange = (current: number, total: number) => {
   const range: (number | string)[] = [];
@@ -28,12 +30,11 @@ export default function StatusBarangAdmin() {
   const [selectedCustomer, setSelectedCustomer] = useState("")
   const [selectedStatus, setSelectedStatus] = useState("")
   const [currentPage, setCurrentPage] = useState(1)
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
 
   const fetchStatusBarang = async () => {
     try {
-      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/status-barang", {
-        headers: { "Content-Type": "application/json" }
-      });
+      const response = await apiFetch("/status-barang");
       const result = await response.json();
 
       if (response.ok && result.data) {
@@ -48,6 +49,8 @@ export default function StatusBarangAdmin() {
             }
           }
 
+          const uiStatus = item.status === "Diproses" ? "Sedang diproses" : item.status;
+
           return {
             no: index + 1,
             tanggal: item.tanggal || "-",
@@ -57,7 +60,7 @@ export default function StatusBarangAdmin() {
             qty: item.qty || "-",
             kode: item.code || "-",
             cucianList: parsedKeterangan, 
-            status: item.status || "Belum diproses"
+            status: uiStatus || "Belum diproses"
           }
         });
         
@@ -70,7 +73,7 @@ export default function StatusBarangAdmin() {
 
   const fetchCustomers = async () => {
     try {
-      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/customers");
+      const response = await apiFetch("/customers");
       const result = await response.json();
 
       if (response.ok && result.data) {
@@ -243,7 +246,7 @@ export default function StatusBarangAdmin() {
                     })
                   ) : (
                     <tr>
-                      <td colSpan={8} className="p-8 text-center text-gray-500 text-[14px]">
+                      <td colSpan={9} className="p-8 text-center text-gray-500 text-[14px]">
                         Data barang tidak ditemukan.
                       </td>
                     </tr>
@@ -287,7 +290,16 @@ export default function StatusBarangAdmin() {
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
         onSuccess={fetchStatusBarang}
+        onShowToast={(message, type) => setToast({ message, type })}
       />
+
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
 
     </div>
   )

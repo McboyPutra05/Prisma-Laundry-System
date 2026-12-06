@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 
 export default function RiwayatKasbonCustomer() {
   const customerId = localStorage.getItem("userId") || "";
@@ -37,8 +38,8 @@ export default function RiwayatKasbonCustomer() {
   useEffect(() => {
     const fetchRiwayat = async () => {
       try {
-        const response = await fetch(
-          `https://prisma-backend-production-8869.up.railway.app/api/v1/pembayaran/customer/${customerId}`,
+        const response = await apiFetch(
+          `/pembayaran/customer/${customerId}`,
         );
         const result = await response.json();
 

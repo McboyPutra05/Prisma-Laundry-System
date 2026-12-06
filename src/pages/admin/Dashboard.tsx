@@ -2,6 +2,7 @@ import { Users, Receipt, Wallet, ClipboardList, ChevronLeft, ChevronRight } from
 import { AdminNav } from "@/components/AdminNav"
 import { AdminHeader } from "@/components/AdminHeader"
 import { useState, useEffect } from "react"
+import { apiFetch } from "@/lib/api"
 
 const getPaginationRange = (current: number, total: number) => {
   const range: (number | string)[] = [];
@@ -37,11 +38,12 @@ export default function AdminDashboard() {
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const resBarang = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/status-barang", {
-          headers: { "Content-Type": "application/json" }
-        });
-        const jsonBarang = await resBarang.json();
+        const [resBarang, resSummary] = await Promise.all([
+          apiFetch("/status-barang"),
+          apiFetch("/dashboard/summary"),
+        ]);
 
+        const jsonBarang = await resBarang.json();
         if (resBarang.ok && jsonBarang.data) {
           const formattedData = jsonBarang.data.map((item: any) => {
             let cucianText = item.jenis_cucian || "-";
@@ -59,24 +61,30 @@ export default function AdminDashboard() {
             let uiStatus = item.status === "Diproses" ? "Sedang diproses" : item.status;
 
             return {
-              customer: item.customer_name || "-", 
-              barang: item.desc || item.jenis_barang || "-",         
+              customer: item.customer_name || "-",
+              barang: item.desc || item.jenis_barang || "-",
               qty: item.qty || "-",
               kode: item.code || "-",
-              cucian: cucianText,   
+              cucian: cucianText,
               status: uiStatus || "Belum diproses"
             };
           });
           setRows(formattedData);
-
-          setSummary(prev => ({ ...prev, jumlahPO: jsonBarang.data.length }));
         }
 
-        const resCust = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/customers");
-        const jsonCust = await resCust.json();
-
-        if (resCust.ok && jsonCust.data) {
-          setSummary(prev => ({ ...prev, totalCustomer: jsonCust.data.length }));
+        const jsonSummary = await resSummary.json();
+        if (resSummary.ok && jsonSummary.data) {
+          const s = jsonSummary.data;
+          setSummary({
+            totalCustomer: s.total_customer || 0,
+            jumlahPO: s.jumlah_po || 0,
+            totalTagihan: s.total_tagihan || 0,
+            pengeluaran: s.pengeluaran || 0,
+            percentCustomer: s.percent_customer || "+0 %",
+            percentPO: s.percent_po || "+0 %",
+            percentTagihan: s.percent_tagihan || "+0 %",
+            percentPengeluaran: s.percent_pengeluaran || "+0 %",
+          });
         }
       } catch (error) {
         console.error("Gagal mengambil data dashboard admin:", error);

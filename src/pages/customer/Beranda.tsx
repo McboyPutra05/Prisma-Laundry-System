@@ -5,6 +5,7 @@ import { CustomerNav } from "@/components/CustomerNav";
 import { NotificationBell } from "@/components/NotificationBell";
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "@tanstack/react-router"; 
+import { apiFetch } from "@/lib/api";
 
 const getPaginationRange = (current: number, total: number) => {
   const range: (number | string)[] = [];
@@ -52,9 +53,7 @@ export default function HomeCustomer() {
     const fetchBarangMasuk = async () => {
       try {
         const userId = localStorage.getItem("userId") || "";
-        const response = await fetch(
-          `https://prisma-backend-production-8869.up.railway.app/api/v1/status-barang?customer_id=${userId}`,
-        );
+        const response = await apiFetch(`/status-barang?customer_id=${userId}`);
         const result = await response.json();
 
         if (response.ok && result.data) {
@@ -78,10 +77,12 @@ export default function HomeCustomer() {
               item.status === "Diproses" ? "Sedang diproses" : item.status;
 
             return {
+              id: item.id,
               name: item.jenis_barang || item.desc || "Cucian",
               qty: item.qty,
               date: formattedDate,
               customer: item.customer_name,
+              tukangJahit: item.tukang_jahit || "-",
               code: item.code,
               status: uiStatus || "Belum diproses",
               keteranganList: parsedKeterangan,

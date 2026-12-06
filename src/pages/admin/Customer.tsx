@@ -4,6 +4,7 @@ import { AdminNav } from "@/components/AdminNav"
 import { AdminHeader } from "@/components/AdminHeader"
 import { ModalCustomer } from "@/components/modals/admin/ModalCustomer"
 import { Toast } from "@/components/Toast"
+import { apiFetch } from "@/lib/api"
 
 export default function CustomerAdmin() {
   const [customers, setCustomers] = useState<any[]>([])
@@ -13,7 +14,7 @@ export default function CustomerAdmin() {
 
   const fetchCustomers = async () => {
     try {
-      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/customers")
+      const response = await apiFetch("/customers")
       const result = await response.json()
 
       if (response.ok && result.data) {

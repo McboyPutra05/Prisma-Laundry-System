@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback } from "react"
 import { Input } from "@/components/ui/input"
-import { Search, Clock, User, Plus, MoreVertical, ChevronRight, ChevronLeft } from "lucide-react"
+import { Search, Clock, User, Plus, ChevronRight, ChevronLeft } from "lucide-react"
 import { PetugasNav } from "@/components/PetugasNav"
+import { NotificationBell } from "@/components/NotificationBell"
 import { ModalDetailBarang } from "@/components/modals/petugas/ModalDetailBarang" 
 import { ModalInputBon } from "@/components/modals/petugas/ModalInputBon"
 import { Toast } from "@/components/Toast"
+import { apiFetch } from "@/lib/api"
 
 const getPaginationRange = (current: number, total: number) => {
   const range: (number | string)[] = [];
@@ -29,7 +31,7 @@ export default function DaftarBarangPetugas() {
 
   const fetchDaftarBarang = useCallback(async () => {
     try {
-      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/status-barang");
+      const response = await apiFetch("/status-barang");
       const result = await response.json();
 
       if (response.ok && result.data) {
@@ -132,9 +134,10 @@ export default function DaftarBarangPetugas() {
             </h1>
             
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[#EFEFEF] hover:bg-[#E5E5E5] rounded-full flex items-center justify-center cursor-pointer transition-colors">
-                <MoreVertical size={20} className="text-[#1A1A1A]" />
-              </div>
+              <NotificationBell
+                customerIdOverride="PETUGAS"
+                iconClassName="bg-[#EFEFEF] hover:bg-[#E5E5E5] text-[#1A1A1A]"
+              />
             </div>
         </div>
 

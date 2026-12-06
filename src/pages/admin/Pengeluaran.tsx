@@ -4,6 +4,7 @@ import { AdminNav } from "@/components/AdminNav"
 import { AdminHeader } from "@/components/AdminHeader"
 import { ModalPengeluaran } from "@/components/modals/admin/ModalPengeluaran"
 import { Toast } from "@/components/Toast"
+import { downloadFile } from "@/lib/api"
 
 export default function PengeluaranAdmin() {
   const data = [
@@ -22,9 +23,16 @@ export default function PengeluaranAdmin() {
     return matchesSearch && matchesBulan
   })
 
-  const handleExport = (bulan: string) => {
-    const exportUrl = `https://prisma-backend-production-8869.up.railway.app/api/v1/pengeluaran/export?bulan=${bulan}`;
-    window.open(exportUrl, "_blank");
+  const handleExport = async (bulan: string) => {
+    try {
+      await downloadFile(
+        `/pengeluaran/export?bulan=${encodeURIComponent(bulan)}`,
+        `Data_Pengeluaran_${bulan}.xlsx`
+      );
+      setToast({ message: `Export pengeluaran bulan ${bulan} berhasil!`, type: "success" });
+    } catch (err: any) {
+      setToast({ message: err.message || "Gagal mengunduh file pengeluaran.", type: "error" });
+    }
   };
 
   return (

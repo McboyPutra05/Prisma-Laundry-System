@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
-import { Calendar, Upload, MoreVertical, AlertCircle, CheckCircle2, ChevronDown, Wallet } from "lucide-react";
+import { Calendar, Upload, AlertCircle, CheckCircle2, ChevronDown, Wallet } from "lucide-react";
 import { CustomerNav } from "@/components/CustomerNav";
+import { NotificationBell } from "@/components/NotificationBell";
 import { Link } from "@tanstack/react-router";
+import { apiFetch, downloadFile } from "@/lib/api";
 
 export default function TagihanCustomer() {
   const customerId = localStorage.getItem("userId") || "";
@@ -13,13 +15,14 @@ export default function TagihanCustomer() {
 
   useEffect(() => {
     const fetchTagihanCustomer = async () => {
+      if (!customerId) return;
       try {
-        const response = await fetch(`https://prisma-backend-production-8869.up.railway.app/api/v1/tagihan/rinci/${customerId}`);
+        const response = await apiFetch(`/tagihan/rinci/${customerId}?tahun=${selectedYear}`);
         const result = await response.json();
 
         if (response.ok && result.data) {
           const summary = result.data.summary;
-          const details = result.data.details;
+          const details = result.data.details || [];
 
           setTotals({ 
             total: summary.total_keseluruhan || 0,
@@ -28,19 +31,17 @@ export default function TagihanCustomer() {
           });
 
           const uniqueMonths = new Set<string>();
+          const daftarBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
           details.forEach((item: any) => {
              if (item.tgl) {
                 const monthIndex = parseInt(item.tgl.split("-")[1], 10) - 1;
-                const daftarBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-                if (!isNaN(monthIndex)) uniqueMonths.add(daftarBulan[monthIndex]);
+                if (!isNaN(monthIndex) && daftarBulan[monthIndex]) {
+                  uniqueMonths.add(daftarBulan[monthIndex]);
+                }
              }
           });
 
-          if (uniqueMonths.size === 0) {
-            setTagihanData(["Februari", "Januari"]); 
-          } else {
-            setTagihanData(Array.from(uniqueMonths));
-          }
+          setTagihanData(Array.from(uniqueMonths));
         }
       } catch (error) {
         console.error("Gagal mengambil data tagihan:", error);
@@ -48,15 +49,21 @@ export default function TagihanCustomer() {
     };
 
     fetchTagihanCustomer();
-  }, []);
+  }, [customerId, selectedYear]);
 
   const formatRupiah = (angka: number) => {
     return new Intl.NumberFormat("id-ID").format(angka);
   };
 
-  const handleExport = (bulan: string) => {
-    const exportUrl = `https://prisma-backend-production-8869.up.railway.app/api/v1/tagihan/export/rinci/${customerId}?bulan=${bulan}`;
-    window.open(exportUrl, "_blank");
+  const handleExport = async (bulan: string) => {
+    try {
+      await downloadFile(
+        `/tagihan/export/rinci/${customerId}?bulan=${encodeURIComponent(bulan)}`,
+        `Nota_Tagihan_${bulan}_${selectedYear}.xlsx`
+      );
+    } catch (err: any) {
+      alert(err.message || "Gagal mengunduh file tagihan.");
+    }
   };
 
   return (
@@ -69,9 +76,7 @@ export default function TagihanCustomer() {
             <h1 className="text-[28px] font-extrabold text-[#1A1A1A] tracking-tight">
               Tagihan
             </h1>
-            <div className="w-10 h-10 bg-[#EFEFEF] hover:bg-[#E5E5E5] rounded-full flex items-center justify-center cursor-pointer transition-colors">
-              <MoreVertical size={20} className="text-[#1A1A1A]" />
-            </div>
+            <NotificationBell iconClassName="bg-[#EFEFEF] hover:bg-[#E5E5E5] text-[#1A1A1A]" />
           </div>
 
           <div className="px-6 mb-5">

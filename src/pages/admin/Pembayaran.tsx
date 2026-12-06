@@ -4,6 +4,7 @@ import { AdminNav } from "@/components/AdminNav"
 import { AdminHeader } from "@/components/AdminHeader"
 import { ModalPembayaran } from "@/components/modals/admin/ModalPembayaran"
 import { Toast } from "@/components/Toast"
+import { apiFetch } from "@/lib/api"
 
 export default function PembayaranAdmin() {
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -17,7 +18,7 @@ export default function PembayaranAdmin() {
 
   const fetchPembayaran = async () => {
     try {
-      const response = await fetch(`https://prisma-backend-production-8869.up.railway.app/api/v1/pembayaran?bulan=${selectedBulan}`)
+      const response = await apiFetch(`/pembayaran?bulan=${encodeURIComponent(selectedBulan)}`)
       const result = await response.json()
       
       if (response.ok) {
@@ -38,7 +39,7 @@ export default function PembayaranAdmin() {
   }
 
   const filteredList = pembayaranList.filter(p => 
-    p.customer.toLowerCase().includes(searchName.toLowerCase())
+    (p.customer || "").toLowerCase().includes(searchName.toLowerCase())
   )
 
   return (
