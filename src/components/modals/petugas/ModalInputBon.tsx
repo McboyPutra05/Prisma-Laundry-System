@@ -1,6 +1,7 @@
 import { useState, KeyboardEvent, useRef, useEffect } from "react"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { X } from "lucide-react"
+import { apiFetch } from "@/lib/api"
 
 interface ModalInputBonProps {
   isOpen: boolean
@@ -50,7 +51,12 @@ export function ModalInputBon({ isOpen, onClose }: ModalInputBonProps) {
   }
 
   const handleSimpan = async () => {
-    if (!tanggal || items.length === 0 || !totalHarga) {
+    const finalItems = [...items];
+    if (inputValue.trim() !== "") {
+      finalItems.push(inputValue.trim());
+    }
+
+    if (!tanggal || finalItems.length === 0 || !totalHarga) {
       alert("Harap isi tanggal, minimal 1 barang, dan total pembelian!");
       return;
     }
@@ -66,14 +72,13 @@ export function ModalInputBon({ isOpen, onClose }: ModalInputBonProps) {
     const payload = {
       bulan: namaBulan,
       tanggal: tanggal,
-      barang: items.join(", "),
+      barang: finalItems.join(", "),
       total: totalHarga
     };
 
     try {
-      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/pengeluaran", {
+      const response = await apiFetch("/pengeluaran", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
 

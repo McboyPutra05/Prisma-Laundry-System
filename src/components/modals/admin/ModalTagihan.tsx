@@ -3,6 +3,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Edit, Trash2 } from "lucide-react"
+import { apiFetch } from "@/lib/api"
 
 interface ModalTagihanProps {
   isOpen: boolean
@@ -61,6 +62,15 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
       return
     }
 
+    const validRincian = cucianList.filter(
+      (item) => item.qty.trim() !== "" && item.item.trim() !== "" && item.harga.trim() !== ""
+    )
+    if (validRincian.length === 0) {
+      if (onShowToast) onShowToast("Harap isi minimal 1 baris rincian (Qty, Item, dan Harga)!", "error")
+      else alert("Harap isi minimal 1 baris rincian (Qty, Item, dan Harga)!")
+      return
+    }
+
     if (isSubmitting) return
     setIsSubmitting(true)
 
@@ -70,7 +80,7 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
       merk: merk,
       kode_po: kodePo,
       no_celana: noCelana,
-      rincian: cucianList.map(item => ({
+      rincian: validRincian.map(item => ({
         qty: item.qty,
         item: item.item,
         jenisCucian: item.jenisCucian,
@@ -79,16 +89,15 @@ export function ModalTagihan({ isOpen, onClose, customerName, customerId, onSucc
     }
     
     try {
-      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/tagihan/rinci", {
+      const response = await apiFetch("/tagihan/rinci", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       })
 
       if (response.ok) {
         if (onShowToast) onShowToast("Data Tagihan Berhasil Disimpan ke Database!", "success")
         if (onSuccess) onSuccess()
-        else onClose()
+        onClose()
       } else {
         if (onShowToast) onShowToast("Gagal menyimpan data ke server.", "error")
         else alert("Gagal menyimpan data ke server.")

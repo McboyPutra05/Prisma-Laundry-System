@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Edit, Trash2 } from "lucide-react"
+import { apiFetch } from "@/lib/api"
 
 interface ModalObatProps {
   isOpen: boolean
@@ -88,9 +89,8 @@ export function ModalObat({ isOpen, onClose, onSuccess, onShowToast }: ModalObat
     };
 
     try {
-      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/obat", {
+      const response = await apiFetch("/obat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
 
@@ -99,7 +99,7 @@ export function ModalObat({ isOpen, onClose, onSuccess, onShowToast }: ModalObat
       if (response.ok) {
         if (onShowToast) onShowToast("Data obat berhasil disimpan!", "success")
         if (onSuccess) onSuccess()
-        else onClose();
+        onClose();
       } else {
         if (onShowToast) onShowToast("Gagal simpan data: " + (result.error || "Server error"), "error")
         else alert("Gagal simpan data: " + (result.error || "Server error"));

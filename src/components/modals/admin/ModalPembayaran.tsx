@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Wallet } from "lucide-react"
+import { apiFetch } from "@/lib/api"
 
 interface ModalPembayaranProps {
   isOpen: boolean
@@ -26,7 +27,7 @@ export function ModalPembayaran({ isOpen, onClose, onSuccess, onShowToast }: Mod
       setFormData({ customer_id: "", tanggal: "", nominal: "", metode: "Transfer", keterangan: "" })
       setIsSubmitting(false)
       
-      fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/customers")
+      apiFetch("/customers")
         .then(res => res.json())
         .then(res => {
           if (res.data) setCustomers(res.data)
@@ -58,9 +59,8 @@ export function ModalPembayaran({ isOpen, onClose, onSuccess, onShowToast }: Mod
         nominal: nominalValue
       }
 
-      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/pembayaran", {
+      const response = await apiFetch("/pembayaran", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       })
 

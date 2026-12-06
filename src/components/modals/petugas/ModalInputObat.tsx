@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Trash2 } from "lucide-react"
+import { apiFetch } from "@/lib/api"
 
 interface ModalInputObatProps {
   isOpen: boolean
@@ -73,9 +74,8 @@ export function ModalInputObat({ isOpen, onClose }: ModalInputObatProps) {
     };
 
     try {
-      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/obat", {
+      const response = await apiFetch("/obat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
 

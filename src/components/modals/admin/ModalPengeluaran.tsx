@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Edit, X } from "lucide-react"
+import { apiFetch } from "@/lib/api"
 
 interface ModalPengeluaranProps {
   isOpen: boolean
@@ -80,9 +81,8 @@ export function ModalPengeluaran({ isOpen, onClose, onSuccess, onShowToast }: Mo
     };
 
     try {
-      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/pengeluaran", {
+      const response = await apiFetch("/pengeluaran", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
 
@@ -91,7 +91,7 @@ export function ModalPengeluaran({ isOpen, onClose, onSuccess, onShowToast }: Mo
       if (response.ok) {
         if (onShowToast) onShowToast("Data pengeluaran berhasil disimpan!", "success")
         if (onSuccess) onSuccess()
-        else onClose();
+        onClose();
       } else {
         if (onShowToast) onShowToast("Gagal simpan data: " + (result.error || "Server error"), "error")
         else alert("Gagal simpan data: " + (result.error || "Server error"));

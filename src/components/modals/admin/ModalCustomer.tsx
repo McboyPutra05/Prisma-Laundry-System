@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Edit } from "lucide-react"
+import { apiFetch } from "@/lib/api"
 
 interface ModalCustomerProps {
   isOpen: boolean
@@ -35,6 +36,12 @@ export function ModalCustomer({ isOpen, onClose, onSuccess, onShowToast }: Modal
       return;
     }
 
+    if (password.length < 6) {
+      if (onShowToast) onShowToast("Password minimal 6 karakter!", "error")
+      else alert("Password minimal 6 karakter!");
+      return;
+    }
+
     if (isSubmitting) return
     setIsSubmitting(true)
 
@@ -47,13 +54,8 @@ export function ModalCustomer({ isOpen, onClose, onSuccess, onShowToast }: Modal
         billing_cycle: billingCycle
       }
 
-      console.log("Mengirim data ke backend:", payload);
-
-      const response = await fetch("https://prisma-backend-production-8869.up.railway.app/api/v1/customers", {
+      const response = await apiFetch("/customers", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify(payload)
       })
 

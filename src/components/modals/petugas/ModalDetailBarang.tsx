@@ -2,6 +2,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { ClipboardList, CheckCircle2, PlayCircle, XCircle } from "lucide-react"
+import { apiFetch } from "@/lib/api"
 
 interface ModalDetailBarangProps {
   isOpen: boolean
@@ -17,11 +18,8 @@ export function ModalDetailBarang({ isOpen, onClose, itemData, onUpdateStatus, o
 
   const handleUpdateStatus = async (newStatus: string) => {
     try {
-      const response = await fetch(`https://prisma-backend-production-8869.up.railway.app/api/v1/status-barang/${itemData.id}/status`, {
+      const response = await apiFetch(`/status-barang/${itemData.id}/status`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({ status: newStatus })
       });
 

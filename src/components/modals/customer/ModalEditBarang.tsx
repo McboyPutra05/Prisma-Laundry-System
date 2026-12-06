@@ -3,6 +3,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Edit, Trash2, Eye } from "lucide-react"
+import { apiFetch } from "@/lib/api"
 
 interface ModalEditBarangProps {
   isOpen: boolean
@@ -63,9 +64,8 @@ export function ModalEditBarang({ isOpen, onClose, itemData, onSuccess }: ModalE
     }
 
     try {
-      const response = await fetch(`https://prisma-backend-production-8869.up.railway.app/api/v1/status-barang/${itemData.id}/keterangan`, {
+      const response = await apiFetch(`/status-barang/${itemData.id}/keterangan`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ keterangan: validData })
       });
 
